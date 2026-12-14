@@ -1,14 +1,4 @@
 // @ts-check
-/**
- * Small rehype plugins for Markdown content (blog posts, reading notes), used in astro.config.mjs.
- * No dependencies beyond github-slugger (the slugger Astro itself uses for heading ids).
- *
- * - headingAnchors: ids + a "link to this section" anchor on h2–h4
- * - figures:        a paragraph holding only ![alt](src "Caption") becomes <figure> + <figcaption>
- * - callouts:       > [!NOTE] / [!TIP] / [!IMPORTANT] / [!WARNING] / [!CAUTION] boxes (GitHub syntax)
- * - codeBlocks:     wraps highlighted code in a frame with a Copy button (see BlogCode.astro)
- * - tables:         wraps tables so wide ones scroll sideways instead of the page
- */
 import Slugger from 'github-slugger';
 
 /** @typedef {{ type: string, tagName?: string, properties?: Record<string, any>, children?: Node[], value?: string }} Node */
@@ -92,7 +82,6 @@ export function rehypeCallouts() {
       if (!m) return;
       const kind = /** @type {keyof typeof CALLOUTS} */ (m[1].toUpperCase());
       lead.value = (lead.value ?? '').slice(m[0].length);
-      // Drop an empty first paragraph (when [!NOTE] stands on its own line).
       if (!textOf(first).trim() && (first.children ?? []).every((c) => c.type === 'text' || c.tagName === 'br')) {
         node.children = (node.children ?? []).filter((c) => c !== first);
       } else if (first.children?.[1]?.tagName === 'br') {

@@ -27,7 +27,7 @@ pip install imdlib
 Installation using conda.
 
 ```bash
-conda install -c iamsaswata imdlib
+conda install -c conda-forge imdlib
 ```
 
 Installation from source file.
@@ -47,8 +47,6 @@ The steps are similar to the data downloading and opening of IMD gridded archive
 An example is presented below.
 
 ```python
-import imdlib as imd
-
 # Downloading daily real-time rainfall data for India
 import imdlib as imd
 start_dy = '2020-01-31'

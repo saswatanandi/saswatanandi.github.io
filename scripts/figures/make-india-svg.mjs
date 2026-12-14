@@ -1,6 +1,3 @@
-// Writes the theme-2 second figure (VIC → RAPID → LISFLOOD-FP chain) into the site:
-//   src/assets/research/model-chain-india.svg         wide: labels on the drawing
-//   src/assets/research/model-chain-india.narrow.svg  phones: numbered dots + legend
 import { writeFileSync } from 'node:fs';
 import { drawA } from './india-draw.mjs';
 
@@ -17,7 +14,6 @@ const labelCss = (p, fs) => `
 .${p}-tt tspan.b{font-weight:700;fill:var(--color-text,#1b2a33)}`;
 const dot = (p, x, y, n, r) => `<circle class="${p}-tn" cx="${x}" cy="${y}" r="${r}"/><text class="${p}-tnt" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${n}</text>`;
 
-// wide
 {
   const p = 'mci';
   let s = drawA(p, 360);
@@ -26,7 +22,7 @@ const dot = (p, x, y, n, r) => `<circle class="${p}-tn" cx="${x}" cy="${y}" r="$
   writeFileSync(OUT + 'model-chain-india.svg', s + '</svg>\n');
   console.log('wide', Buffer.byteLength(s));
 }
-// narrow: same drawing, dots on it, legend underneath at phone-readable size
+
 {
   const p = 'mcn';
   const H = 520;

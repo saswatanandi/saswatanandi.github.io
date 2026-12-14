@@ -1,12 +1,5 @@
 ---
-/**
- * The CWIS workflow as a vertical timeline (redrawn from the original CWIS flowchart):
- * one row per stage on a rail, with the
- * re-calibration loop drawn beside the rail from stage 04 back to stage 02.
- * Pure HTML/CSS, identical at every width. Edit the `stages` list to change the wording.
- */
 interface Props {
-  /** Accessible description of the whole diagram. */
   label: string;
 }
 const { label } = Astro.props;
@@ -20,7 +13,6 @@ const icons = {
   app: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-4"/>',
 } as const;
 
-/** `term` is shown in bold before its text; items are joined with a middle dot. */
 type Item = { term?: string; text: string };
 const stages: { title: string; icon: keyof typeof icons; tone?: 'slate' | 'warm'; items: Item[] }[] = [
   {
@@ -51,7 +43,6 @@ const stages: { title: string; icon: keyof typeof icons; tone?: 'slate' | 'warm'
   },
   { title: 'Web app', icon: 'app', tone: 'warm', items: [{ text: 'maps, dashboard, statistics, downloads' }] },
 ];
-/** The loop runs from this stage (index) back to `LOOP_TO`. */
 const LOOP_FROM = 3;
 const LOOP_TO = 1;
 const loopPart = (i: number) =>
@@ -95,7 +86,7 @@ const loopPart = (i: number) =>
 <style>
   .cwis {
     --node: 2.5rem;
-    --loop-x: -1.5rem; /* where the loop bracket runs, left of the rail */
+    --loop-x: -1.5rem;
     --loop: var(--color-accent-2);
     padding: var(--space-5) var(--space-5) var(--space-5) var(--space-4);
     font-family: var(--font-body);
@@ -122,7 +113,6 @@ const loopPart = (i: number) =>
   .st--warm {
     --tone: var(--color-warm);
   }
-  /* the rail: from below this node to the next one */
   .st:not(:last-child)::before {
     content: '';
     position: absolute;
@@ -189,8 +179,6 @@ const loopPart = (i: number) =>
     color: var(--color-accent);
   }
 
-  /* Re-calibration loop, drawn in pieces so it needs no measuring:
-     start (stage 02) = hook from its node down, mid = straight, end (stage 04) = hook up to its node. */
   .loop-start::after,
   .loop-mid::after,
   .loop-end::after {
@@ -216,7 +204,6 @@ const loopPart = (i: number) =>
     border-bottom: 1.5px dashed var(--loop);
     border-bottom-left-radius: 10px;
   }
-  /* arrowhead into stage 02's node */
   .loop-start .st__node::before {
     content: '';
     position: absolute;

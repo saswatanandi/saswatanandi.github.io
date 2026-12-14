@@ -27,14 +27,14 @@
 
 - name: IMDLIB
   slug: imdlib
-  tagline: Python library for IMD gridded rainfall and temperature data.
+  tagline: Open-source Python package for India's gridded rainfall and temperature datasets.
   description: Open-source Python package for retrieval, processing, and spatiotemporal analysis of gridded India Meteorological Department (IMD) observational datasets.
   repo: https://github.com/iamsaswata/imdlib
   docs: https://imdlib.readthedocs.io
   pypi: imdlib
   language: Python
   license: MIT
-  version: 0.3.1             # latest release on PyPI (9 Oct 2026)
+  version: 0.4.0             # latest release on PyPI (19 Oct 2026)
   featured: true
   page: true
   install:
@@ -47,10 +47,10 @@
     >>> ds = data.get_xarray()
     >>> ds['rain'].mean('time').plot()
   stats:
-    stars: null              # TODO(Saswata): GitHub stars (could not be read from here)
-    downloads: 284147        # total PyPI downloads, pepy.tech
+    stars: null
+    downloads: 304000        # total PyPI downloads, pepy.tech
     downloads_label: PyPI downloads
-    as_of: 2026-09-28
+    as_of: 2026-12-14
   citation:
     text: >-
       Nandi, S., Patel, P., and Swain, S. (2024). IMDLIB: An open-source library for retrieval,
@@ -78,7 +78,7 @@
 
 - name: FLARE
   subtitle: Fire, Land, And River Erosion
-  description: A decision-support tool for wildfire, hydrology and soil erosion in the Upper San Joaquin River Basin. It maps soil loss and erosion severity, burn probability and fire severity, and evapotranspiration, runoff, soil moisture and snowpack.
+  description: Decision-support dashboard for wildfire, hydrology, and soil erosion across the Upper San Joaquin River Basin, mapping fire severity, burn probability, post-fire erosion, and catchment water-balance components.
   website: https://flare.ucwater.org/
   kind: dashboard
 

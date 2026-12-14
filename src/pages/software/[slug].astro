@@ -1,9 +1,7 @@
 ---
-/** Detail page for a software.yaml item with `page: true`; text from src/content/software/<slug>.md. */
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import CopyButton from '../../components/CopyButton.astro';
-import CodeCopy from '../../components/blog/CodeCopy.astro';
 import Icon from '../../components/Icon.astro';
 import ShareRow from '../../components/ShareRow.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
@@ -202,7 +200,6 @@ const stats = s.stats;
 
     <ShareRow text={s.tagline ? `${s.name}: ${s.tagline}` : s.name} description={s.description} />
   </article>
-  <CodeCopy />
 </PageLayout>
 
 <style>
@@ -272,7 +269,6 @@ const stats = s.stats;
     text-decoration: underline;
   }
 
-  /* Markdown body ---------------------------------------------------------- */
   .sw-prose :global(h2),
   .block h2 {
     scroll-margin-top: calc(var(--header-height) + var(--space-4));
@@ -287,7 +283,6 @@ const stats = s.stats;
     background: var(--color-surface-2);
     font-size: 0.88em;
   }
-  /* "Updated September 2026" notes are plain > blockquotes. */
   .sw-prose :global(blockquote) {
     padding: var(--space-3) var(--space-4);
     border-left: 3px solid var(--color-warm);

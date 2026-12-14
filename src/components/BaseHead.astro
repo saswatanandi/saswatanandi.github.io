@@ -1,14 +1,9 @@
 ---
-/**
- * <head> contents: meta/SEO/Open Graph, fonts (self-hosted, latin subsets),
- * theme bootstrapping (no flash of the wrong theme), analytics (only if configured).
- */
 import { site } from '../lib/config';
 import { profileLinks } from '../lib/links';
 import '../styles/global.css';
 import '../styles/prose.css';
 
-// Self-hosted fonts (latin + latin-ext only; the browser fetches latin-ext only if needed).
 import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import serifLatinExt from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-wght-normal.woff2?url';
 import serifItalicLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2?url';
@@ -19,15 +14,11 @@ import interItalicLatin from '@fontsource-variable/inter/files/inter-latin-wght-
 export interface Props {
   title?: string;
   description?: string;
-  /** Share-card image (site-relative or absolute URL); defaults to /og/site.jpg (made from site.config.yaml). */
   image?: string;
-  /** Text alternative for `image` (defaults to the site owner's name and role). */
   imageAlt?: string;
   type?: 'website' | 'article' | 'profile';
   noindex?: boolean;
-  /** Extra JSON-LD objects for this page. */
   jsonLd?: Record<string, unknown>[];
-  /** Extra <meta name=… content=…> tags (e.g. Google Scholar citation_* tags); repeated names allowed. */
   meta?: { name: string; content: string }[];
 }
 
@@ -62,7 +53,6 @@ const fontCss = [
   face('Inter Variable', interItalicLatin, LATIN, 'italic'),
 ].join('');
 
-// Optional accent overrides from site.config.yaml (validated as CSS colours).
 const accentCss = [
   site.theme.accent ? `:root{--color-accent:${site.theme.accent};--color-contour:${site.theme.accent}}` : '',
   site.theme.accent_dark
@@ -86,8 +76,6 @@ const person = {
   sameAs: profileLinks(site).map((l) => l.href),
 };
 
-// Theme bootstrap: runs before first paint. Reads a remembered choice (if any) —
-// otherwise the CSS follows the OS preference. Also flags that JS is available.
 const themeScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t;}catch(e){}})();`;
 ---
 
@@ -116,7 +104,6 @@ const themeScript = `(function(){var d=document.documentElement;d.classList.add(
 <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
 <style is:inline set:html={fontCss + accentCss}></style>
 
-<!-- Open Graph / social cards -->
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={fullTitle} />

@@ -1,29 +1,17 @@
 ---
-/**
- * One publication in a list: title (→ its page on this site), authors (me in bold), venue,
- * link buttons (DOI, PDF, Code, Data, Slides, Copy BibTeX) and optional citation badges.
- *
- * variant="default": year in a left column (home page, research theme pages).
- * variant="list":    no year column (the /publications/ list has year headings); carries
- *                    data-* attributes used by the tab/filter script.
- */
 import type { Publication } from '../lib/bibtex';
 import { authorSep, groupOf, venueDetails } from '../lib/bibtex';
 import CopyButton from './CopyButton.astro';
 import Icon from './Icon.astro';
-import PubBadges from './PubBadges.astro';
 
 interface Props {
   pub: Publication;
   headingLevel?: 'h3' | 'h4';
   variant?: 'default' | 'list';
-  /** Show Altmetric / Dimensions badges (if enabled in site.config.yaml and the paper has a DOI). */
-  badges?: boolean;
 }
-const { pub, headingLevel: H = 'h3', variant = 'default', badges = false } = Astro.props;
+const { pub, headingLevel: H = 'h3', variant = 'default' } = Astro.props;
 const details = venueDetails(pub);
 const bibId = `bib-${pub.key}`;
-const hasBadges = badges && Boolean(pub.doi);
 const links = [
   pub.pdf && { href: pub.pdf, label: 'PDF', icon: 'file' as const },
   pub.code && { href: pub.code, label: 'Code', icon: 'github' as const },
@@ -33,7 +21,7 @@ const links = [
 ---
 
 <article
-  class:list={['pub', `pub--${variant}`, { 'pub--badges': hasBadges }]}
+  class:list={['pub', `pub--${variant}`]}
   data-pub={variant === 'list' ? pub.key : undefined}
   data-year={variant === 'list' ? pub.year : undefined}
   data-topics={variant === 'list' ? pub.topics.join(' ') : undefined}
@@ -82,7 +70,6 @@ const links = [
       <template id={bibId} set:text={pub.bibtexClean} />
     </div>
   </div>
-  {hasBadges && <PubBadges doi={pub.doi} class="pub__badges" />}
 </article>
 
 <style>
@@ -95,10 +82,6 @@ const links = [
   }
   .pub--list {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .pub--list.pub--badges {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-5);
   }
   .pub:first-child {
     padding-top: var(--space-2);
@@ -173,20 +156,10 @@ const links = [
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
-  .pub :global(.pub__badges) {
-    padding-top: 0.2rem;
-  }
   @media (max-width: 40rem) {
     .pub {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-1);
-    }
-    .pub--list.pub--badges {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .pub :global(.pub__badges) {
-      margin-top: var(--space-3);
-      padding-top: 0;
     }
     .pub__year {
       font-size: var(--text-sm);

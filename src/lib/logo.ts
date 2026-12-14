@@ -1,17 +1,5 @@
-/**
- * The site mark — "contour drop": a solid water drop sliced by gently waving
- * contour lines (knocked out with a mask, so they are transparent on any
- * background). Plain geometry, drawn in `currentColor`.
- *
- * Two optical sizes: 24 px and below gets a heavier two-line drawing so it
- * stays crisp as a favicon; larger sizes get four finer lines.
- *
- * No imports, so scripts/ can run it directly with Node.
- */
-
 const n = (v: number) => +v.toFixed(2);
 
-/** Geometric drop: circle (cx, cy, r) with straight tangents meeting at a tip k·r above the centre. */
 function dropPath(cx: number, cy: number, r: number, k = 1.72): string {
   const phi = Math.acos(1 / k);
   const a1 = -Math.PI / 2 + phi;
@@ -28,7 +16,6 @@ const wave = (y: number, amp: number) =>
 
 const DROP = dropPath(32, 39.5, 21.5, 1.72);
 
-/** The inner SVG (64×64 box) of the mark. `id` must be unique within the page. */
 export function markBody(id: string, small: boolean, fill = 'currentColor'): string {
   const lines: [number, number][] = small
     ? [
@@ -50,10 +37,6 @@ export function markBody(id: string, small: boolean, fill = 'currentColor'): str
   );
 }
 
-/**
- * favicon.svg: the two-line mark in teal that follows the browser's colour
- * scheme (lighter teal on dark tab strips).
- */
 export function faviconSvg(): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +

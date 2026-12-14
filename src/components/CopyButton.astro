@@ -1,16 +1,9 @@
 ---
-/**
- * A button that copies text to the clipboard: the text content of the element with id `from`
- * (typically a <template> or <pre>). Shows "Copied" for a moment; announces it to screen readers.
- * Hidden when JavaScript is off (it can't work without it).
- */
 import Icon from './Icon.astro';
 
 interface Props {
-  /** id of the element whose text is copied (a <template> works). */
   from: string;
   label?: string;
-  /** What is being copied, for screen readers: "BibTeX for <title>". */
   srLabel?: string;
   class?: string;
 }
@@ -28,7 +21,6 @@ const { from, label = 'Copy', srLabel, class: className } = Astro.props;
       await navigator.clipboard.writeText(text);
       return true;
     } catch {
-      // Fallback for older browsers / non-secure contexts.
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
@@ -94,7 +86,6 @@ const { from, label = 'Copy', srLabel, class: className } = Astro.props;
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
-  /* Both labels share one grid cell so the width never jumps. */
   .copy-btn > span {
     grid-area: 1 / 1;
     display: inline-flex;

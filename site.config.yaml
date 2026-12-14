@@ -1,27 +1,26 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  site.config.yaml — the one file for "who I am" and site-wide settings.
 #  Edit on GitHub, commit to `main`, and the site rebuilds automatically.
-#  Anything marked  # TODO(Saswata)  is a placeholder waiting for real info.
 #  Optional fields can be deleted or left empty ("") — they simply won't render.
 #  The build validates this file and prints a readable error if a field is wrong.
 # ─────────────────────────────────────────────────────────────────────────────
 
 name: Saswata Nandi
-role: Postdoctoral Researcher · Hydrology          # TODO(Saswata): current title
+role: Postdoctoral Researcher · Hydrology
 affiliation:
-  name: "University of California, Merced"          # TODO(Saswata): current institution (empty = hidden)
+  name: "University of California, Merced"
   url: "https://ecohydrology.ucmerced.edu/"
-location: California, USA                           # TODO(Saswata): confirm
-email: withsaswata@gmail.com                        # TODO(Saswata): confirm (shown obfuscated, never as plain text in HTML)
+location: California, USA
+email: withsaswata@gmail.com
 
 # Short bio (Markdown). Shown on the home page and used for the meta description.
 bio: |
-  I study how a warming climate, wildfire and changing forests alter water availability and the risk of floods and droughts.
-  My approach pairs land-surface modelling with satellite observations and climate records.
-  I completed my PhD at IIT Bombay, where I developed [IMDLIB](/software/imdlib/), an open-source Python library that is now a widely used tool for working with India's long-term gridded rainfall and temperature records.
+  I study how a warming climate, wildfire, and changing forests reshape water availability and the risk of floods and droughts.
+  My work integrates land-surface modelling with satellite observations and long-term climate records to inform water-resources management.
+  I earned my PhD at IIT Bombay, where I developed [IMDLIB](/software/imdlib/), open-source scientific software widely adopted across the hydroclimate community for analysing India's gridded meteorological records.
 
 # One-line description used in search results / social cards (≤ 160 characters).
-description: Hydrologist working on land-surface modelling, forests & fire, forecasting and climate impacts. Creator of the open-source IMDLIB Python library.
+description: Hydrologist studying wildfire, forest disturbance, land-surface modelling, and hydroclimate extremes. Lead developer of the open-source IMDLIB software.
 
 # Profile links — all optional. Empty or missing = not rendered.
 # Each can be a full https:// address; ORCID, GitHub, LinkedIn, Bluesky and X also take the bare id or handle.
@@ -46,24 +45,6 @@ nav:
   - { label: Blog, href: /blog/ }
   - { label: Reading, href: /reading/ }
   - { label: CV, href: /cv.pdf }
-
-# Citation metrics — entered manually (no live API calls during the build).
-metrics:
-  citations: 605        # null = hidden; numbers without quotes
-  h_index: 11
-  i10: 11
-  source: Google Scholar
-  updated: 2026-10-11
-
-# Publications page (/publications/ and each paper's page).
-# Badges load from Altmetric / Dimensions only for papers with a DOI; empty ones hide themselves.
-# Set altmetric/dimensions to false to switch a badge off everywhere.
-# in_list: true also shows them in the /publications/ list (off = only on each paper's own page).
-publications:
-  badges:
-    altmetric: true
-    dimensions: true
-    in_list: false
 
 # Cookie-free analytics. Put your GoatCounter code (the "xyz" in xyz.goatcounter.com) to enable.
 analytics:

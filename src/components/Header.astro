@@ -49,7 +49,6 @@ const isActive = (href: string) => href !== '/' && path.startsWith(href.replace(
 </header>
 
 <script>
-  // Mobile menu: tiny, dependency-free, keyboard friendly.
   const header = document.querySelector<HTMLElement>('[data-header]');
   const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
   const nav = document.getElementById('site-nav');
@@ -62,7 +61,6 @@ const isActive = (href: string) => href !== '/' && path.startsWith(href.replace(
       if (open && focusFirst) nav.querySelector<HTMLAnchorElement>('a')?.focus();
       else if (focusButton) button.focus();
     };
-    // detail === 0 → activated from the keyboard: move focus into the menu.
     button.addEventListener('click', (e) =>
       setOpen(button.getAttribute('aria-expanded') !== 'true', false, e.detail === 0),
     );
@@ -74,7 +72,6 @@ const isActive = (href: string) => href !== '/' && path.startsWith(href.replace(
     });
     window.matchMedia('(min-width: 52rem)').addEventListener('change', (e) => e.matches && setOpen(false));
 
-    // Hairline under the header once the page scrolls.
     const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 4);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -187,7 +184,6 @@ const isActive = (href: string) => href !== '/' && path.startsWith(href.replace(
     display: block;
   }
 
-  /* ── Mobile ─────────────────────────────────────────── */
   @media (max-width: 51.99rem) {
     .site-header__inner {
       gap: var(--space-2);
@@ -195,7 +191,6 @@ const isActive = (href: string) => href !== '/' && path.startsWith(href.replace(
     :global(html.js) .menu-button {
       display: inline-grid;
     }
-    /* With JS: nav becomes a drop-down panel. */
     :global(html.js) .site-nav {
       position: absolute;
       inset: 100% 0 auto 0;
@@ -232,7 +227,6 @@ const isActive = (href: string) => href !== '/' && path.startsWith(href.replace(
       height: 1.2em;
       transform: translateY(-50%);
     }
-    /* Without JS: the six links simply wrap under the name. */
     :global(html:not(.js)) .site-header__inner {
       flex-wrap: wrap;
       height: auto;

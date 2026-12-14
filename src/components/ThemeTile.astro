@@ -6,7 +6,6 @@ import ThemeFigure from './ThemeFigure.astro';
 interface Props {
   theme: CollectionEntry<'research'>;
   index: number;
-  /** "card" = home page grid; "row" = wide row on /research/. */
   layout?: 'card' | 'row';
 }
 const { theme, index, layout = 'card' } = Astro.props;
@@ -34,13 +33,6 @@ const H = layout === 'row' ? 'h2' : 'h3';
 </a>
 
 <style>
-  /*
-   * One responsive scheme for both uses (home grid and /research/ rows), driven by the
-   * card's OWN width (container query), not the viewport:
-   *   • card narrower than 34rem  → picture band on top (fixed height), text below;
-   *   • card 34rem or wider       → picture panel on the left, stretched to the card's height.
-   * The drawing is always scaled to fit (never cropped or enlarged beyond its panel).
-   */
   .tile {
     display: block;
     height: 100%;
@@ -68,7 +60,6 @@ const H = layout === 'row' ? 'h2' : 'h3';
     flex-direction: column;
     height: 100%;
   }
-  /* Stacked: fixed-height picture band */
   .tile__pic {
     display: block;
     flex: none;
@@ -114,7 +105,6 @@ const H = layout === 'row' ? 'h2' : 'h3';
     font-weight: 600;
   }
 
-  /* Side by side: picture panel on the left, stretched to the card's height */
   @container tile (min-width: 34rem) {
     .tile:not(.tile--nopic) .tile__inner {
       display: grid;
@@ -135,7 +125,6 @@ const H = layout === 'row' ? 'h2' : 'h3';
       margin-top: var(--space-1);
     }
   }
-  /* Row cards (/research/): slightly larger type, full size only once the card is wide */
   @container tile (min-width: 34rem) {
     .tile--row .tile__title {
       font-size: var(--text-lg);

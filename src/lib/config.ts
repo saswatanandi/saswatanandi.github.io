@@ -1,7 +1,3 @@
-/**
- * Loads and validates `site.config.yaml` (repo root).
- * Any mistake in the file stops the build with a readable, field-by-field message.
- */
 import { parse, YAMLParseError } from 'yaml';
 import { z } from 'astro/zod';
 import raw from '../../site.config.yaml?raw';

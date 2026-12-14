@@ -1,14 +1,4 @@
 ---
-/**
- * Renders a research theme's picture from the `image` (or `thumbnail`) front-matter value:
- *   • "name.svg"            → src/assets/research/name.svg, drawn inline so it follows light/dark mode
- *   • "name.png|jpg|webp|avif" → src/assets/research/name.*, optimised by astro:assets
- *   • "/images/…"           → a file in public/, used as-is
- *   • "cwis-pipeline"       → a built-in figure component (src/components/research/)
- * variant "full" = the figure on the theme page; "thumb" = decorative crop on cards (labels hidden).
- * An SVG may have a phone version next to it, "name.narrow.svg": on the theme page it replaces
- * the wide one whenever the figure is narrower than 30rem (e.g. numbered dots + a legend).
- */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import CwisPipeline from './research/CwisPipeline.astro';
@@ -36,7 +26,6 @@ let raster: ImageMetadata | undefined;
 let Component: (typeof components)[keyof typeof components] | undefined;
 
 if (src.startsWith('/')) {
-  // public/ file — rendered below as a plain <img>
 } else if (src in components) {
   Component = components[src as keyof typeof components];
 } else if (key in svgs) {
@@ -83,7 +72,6 @@ if (src.startsWith('/')) {
     width: 100%;
     height: auto;
   }
-  /* wide + phone versions of one SVG: pick by the figure's own width */
   .tfig--dual {
     container-type: inline-size;
   }

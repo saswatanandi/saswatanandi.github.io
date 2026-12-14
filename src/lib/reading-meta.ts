@@ -1,8 +1,3 @@
-/**
- * Fills the gaps in reading.yaml entries from .cache/reading-meta.json, which scripts/reading-meta.mjs
- * writes from Crossref before dev/build. Only missing fields are filled: what you type always wins.
- * No cache file (or a broken one) simply means nothing is filled; the DOI is then shown as the title.
- */
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +21,6 @@ async function readCache(path: string): Promise<Record<string, Meta>> {
   }
 }
 
-/** Returns a `prepare` hook for yamlLoader that merges the cache (path relative to the project root). */
 export function fillFromCache(cachePath: string) {
   return async (items: Item[], root: URL): Promise<Item[]> => {
     const cache = await readCache(fileURLToPath(new URL(cachePath, root)));

@@ -25,14 +25,11 @@ interface Props {
 const { theme, prev, next, index } = Astro.props;
 const { image, image_alt, image_caption, figures, collaborators, funding } = theme.data;
 
-// Figure 1 is `image`; figures 2, 3, … come from the `figures:` list.
 const allFigures = [
   { image, alt: image_alt, caption: image_caption },
   ...(figures ?? []).map((f) => ({ image: f.image, alt: f.alt, caption: f.caption })),
 ];
 
-// The text is split at marker lines `<!-- figure -->` / `<!-- figure N -->`; each marker is
-// replaced by that figure. Figures without a marker go after the text.
 const MARKER = /^[ \t]*<!--\s*figure(?:\s+(\d+))?\s*-->[ \t]*$/m;
 const parts = (theme.body ?? '').split(new RegExp(MARKER.source, 'gm'));
 type Block = { kind: 'text'; html: string } | { kind: 'figure'; n: number };
@@ -58,7 +55,6 @@ for (let i = 0; i < parts.length; i++) {
 }
 for (let n = 1; n <= allFigures.length; n++) if (!placed.has(n)) blocks.push({ kind: 'figure', n });
 
-// getPublications() is already newest first.
 const pubs = getPublications().filter((p) => p.topics.includes(theme.id));
 ---
 

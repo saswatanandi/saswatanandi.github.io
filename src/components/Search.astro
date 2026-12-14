@@ -1,11 +1,3 @@
----
-/**
- * Site search (Pagefind). The index is built after the site (`pagefind --site dist`, part of
- * `npm run build`), so search works on the built site only. The Pagefind UI files are loaded
- * the first time the dialog opens. Shortcut: "/".
- */
----
-
 <button type="button" class="search-button" data-search-open aria-haspopup="dialog" aria-keyshortcuts="/" title="Search (/)">
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
     <circle cx="11" cy="11" r="6.5"></circle>
@@ -84,7 +76,6 @@
     openers.forEach((b) => b.addEventListener('click', open));
     dialog.querySelector('[data-search-close]')?.addEventListener('click', close);
     dialog.addEventListener('close', () => document.documentElement.classList.remove('search-open'));
-    // Click on the backdrop closes the dialog.
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) close();
     });
@@ -185,7 +176,6 @@
   .search-dialog__ui {
     overflow-y: auto;
     min-height: 3rem;
-    /* Room for the input's focus ring inside the scroll box. */
     margin-inline: -4px;
     padding: 4px;
     overscroll-behavior: contain;
@@ -195,7 +185,6 @@
     font-size: var(--text-sm);
   }
 
-  /* Pagefind UI, in the site's colours and type. */
   .search-dialog__ui {
     --pagefind-ui-scale: 0.8;
     --pagefind-ui-primary: var(--color-accent);

@@ -1,22 +1,4 @@
 #!/usr/bin/env node
-/**
- * Jupyter notebook posts → Markdown, using the outputs saved in the notebook (nothing is executed,
- * so no Python is needed). Runs automatically before `npm run dev` and `npm run build`.
- *
- *   src/content/blog/<slug>/index.ipynb   →  src/content/blog/<slug>/index.ipynb.md   (generated)
- *                                          →  src/content/blog/<slug>/nb-output/*.png   (generated)
- *
- * Front matter (title, description, date, tags, …, the same fields as a Markdown post) comes from
- *   - the first cell, if it is a Markdown cell that starts with a "---" YAML block, or
- *   - a file meta.yaml next to the notebook.
- *
- * Cells: Markdown as written; code as a highlighted block; outputs: text, images (PNG/JPEG/SVG),
- * Markdown and LaTeX. HTML outputs are kept only when they are simple (tables); widgets are skipped.
- * Cell tags (set in Jupyter): "remove-cell" drops a cell, "remove-input" keeps only its outputs,
- * "remove-output" keeps only its code.
- *
- * The generated files are git-ignored: commit only the notebook (and meta.yaml).
- */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,16 +20,14 @@ function findNotebooks(dir) {
 
 /** @param {string | string[] | undefined} src */
 const joinSource = (src) => (Array.isArray(src) ? src.join('') : (src ?? ''));
-// eslint-disable-next-line no-control-regex
 const stripAnsi = (s) => s.replace(/\u001b\[[0-9;]*[A-Za-z]/g, '');
-/** A fence longer than any backtick run in the text. */
+
 function fence(text, lang = '') {
   const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map((m) => m[0].length));
   const f = '`'.repeat(longest + 1);
   return `${f}${lang}\n${text.replace(/\n+$/, '')}\n${f}`;
 }
 
-/** HTML output kept only if it is plain markup (e.g. a pandas table): no scripts, styles, iframes or widgets. */
 function simpleHtml(html) {
   const cleaned = html.replace(/<style[\s\S]*?<\/style>/gi, '').trim();
   if (/<(script|iframe|object|embed|link|form|input)\b/i.test(cleaned) || /\bon\w+=/i.test(cleaned)) return null;
@@ -70,7 +50,6 @@ function convert(file) {
   if (!Array.isArray(nb.cells)) throw new NotebookError(`${rel} has no cells (nbformat 4 expected).`);
   const lang = nb.metadata?.kernelspec?.language || nb.metadata?.language_info?.name || 'python';
 
-  // Front matter: first Markdown cell starting with ---, else meta.yaml.
   const cells = [...nb.cells];
   let frontMatter = '';
   const first = cells[0];
@@ -93,7 +72,7 @@ function convert(file) {
   const outDir = join(dir, OUT_DIR);
   rmSync(outDir, { recursive: true, force: true });
   let images = 0;
-  /** @param {string} data base64 or text @param {string} ext */
+  /** @param {string} data @param {string} ext */
   const saveImage = (data, ext, cellNo, alt = 'Output') => {
     mkdirSync(outDir, { recursive: true });
     const name = `cell${cellNo}-${++images}.${ext}`;
@@ -110,7 +89,6 @@ function convert(file) {
     const src = joinSource(cell.source);
 
     if (cell.cell_type === 'markdown') {
-      // Images pasted into Markdown cells are stored as attachments.
       let md = src;
       for (const [name, bundle] of Object.entries(cell.attachments ?? {})) {
         const mime = Object.keys(bundle).find((k) => k.startsWith('image/'));
@@ -119,7 +97,7 @@ function convert(file) {
         const link = saveImage(bundle[mime], ext, cellNo).replace(/^!\[Output\]\((.*)\)$/, '$1');
         md = md.split(`attachment:${name}`).join(link);
       }
-      // Jupyter shows $$...$$ on one line as display maths; the site's Markdown needs it on its own lines.
+      // remark-math requires $$ display math on its own lines.
       md = md.replace(/^([ \t]*)\$\$(.+?)\$\$[ \t]*$/gm, '$1$$$$\n$1$2\n$1$$$$');
       if (md.trim()) blocks.push(md.trim());
       return;
@@ -135,7 +113,7 @@ function convert(file) {
 
     for (const out of cell.outputs ?? []) {
       if (out.output_type === 'stream') {
-        if (out.name === 'stderr') continue; // warnings and progress bars
+        if (out.name === 'stderr') continue;
         const text = stripAnsi(joinSource(out.text));
         if (text.trim()) blocks.push(fence(text, 'text'));
       } else if (out.output_type === 'error') {
@@ -166,7 +144,6 @@ function convert(file) {
   return { rel, cells: cells.length, images };
 }
 
-/** Remove generated files whose notebook is gone. */
 function cleanOrphans(dir) {
   if (!existsSync(dir)) return;
   for (const name of readdirSync(dir)) {

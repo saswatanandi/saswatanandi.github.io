@@ -1,26 +1,11 @@
-/**
- * The one set of rules for reading `src/data/publications.bib`, shared by
- *   - the website (src/lib/bibtex.ts adds the Astro bits: the ?raw import and theme list), and
- *   - the PDF CV (scripts/build-cv-data.mjs → cv/cv.typ).
- *
- * Parser: @retorquere/bibtex-parser (the parser behind Better BibTeX for Zotero):
- * handles LaTeX accents/commands ({\"o} → ö, \& → &, \textsubscript{2} → ₂), braces,
- * @string macros and name lists. Custom fields (pubtype, selected, topic, pdf, …) are
- * validated with Zod so a typo stops the build with the entry key in the message.
- *
- * No Astro-only imports and only erasable TypeScript, so Node runs it directly.
- * Keep the `Publication` shape backwards compatible (add fields, don't rename them).
- */
 import { parse } from '@retorquere/bibtex-parser';
 import { z } from 'astro/zod';
 
-/** How to recognise "me" in author lists (bolded everywhere). */
 const SELF = { lastName: 'Nandi', firstInitial: 'S' } as const;
 
 const PUBTYPES = ['journal', 'chapter', 'proceedings', 'abstract', 'talk'] as const;
 export type PubType = (typeof PUBTYPES)[number];
 
-/** Human labels for each pubtype (singular). */
 export const PUBTYPE_LABEL: Record<PubType, string> = {
   journal: 'Journal article',
   chapter: 'Book chapter',
@@ -29,7 +14,6 @@ export const PUBTYPE_LABEL: Record<PubType, string> = {
   talk: 'Talk',
 };
 
-/** The tabs on /publications/, in order. `talk` and `abstract` share one tab. */
 export const PUB_GROUPS = [
   { id: 'journal', label: 'Journal articles', types: ['journal'] },
   { id: 'chapters', label: 'Book chapters', types: ['chapter'] },
@@ -39,7 +23,6 @@ export const PUB_GROUPS = [
 export type PubGroupId = (typeof PUB_GROUPS)[number]['id'];
 
 interface Author {
-  /** "Nandi, S." */
   display: string;
   lastName: string;
   firstName: string;
@@ -50,52 +33,36 @@ export interface Publication {
   key: string;
   bibtype: string;
   pubtype: PubType;
-  /** Plain-text title (LaTeX converted, no markup). */
   title: string;
-  /** Title as safe inline HTML (keeps <i>, <sub>, <sup> from LaTeX commands). */
   titleHtml: string;
   authors: Author[];
   year: number;
-  /** 1–12 when the entry has a month. */
   month?: number;
-  /** "2024", "2024-05" (for Google Scholar / schema.org). */
   date: string;
-  /** Journal, book title or conference name. */
   venue?: string;
-  /** Book series (e.g. "Water Science and Technology Library"). */
   series?: string;
   volume?: string;
   issue?: string;
   pages?: string;
   publisher?: string;
-  /** Place of publication / conference location. */
   address?: string;
-  /** Free-text note, e.g. "Abstract H23S-05". */
   note?: string;
   isbn?: string;
   doi?: string;
   url?: string;
   selected: boolean;
-  /** Research theme slugs (file names in src/content/research/). */
   topics: string[];
   pdf?: string;
   code?: string;
   data?: string;
   slides?: string;
-  /** Plain-language summary (plain text). */
   summary?: string;
-  /** Abstract as plain text; paragraphs separated by a blank line. */
   abstract?: string;
-  /** Abstract paragraphs as safe inline HTML. */
   abstractHtml: string[];
-  /** Optional figure for the paper page (path in public/ or https URL) and its description. */
   image?: string;
   imageAlt?: string;
-  /** Page on this site: /publications/<key>/ */
   href: string;
-  /** The original BibTeX entry text, exactly as written in publications.bib. */
   bibtex: string;
-  /** The entry without site-only fields (pubtype, topic, selected, pdf, …, abstract) — for "Copy BibTeX". */
   bibtexClean: string;
 }
 
@@ -117,7 +84,6 @@ const customFields = z.object({
   image: httpUrl.or(z.string().startsWith('/')),
 });
 
-/** Fields that only drive this website; stripped from "Copy BibTeX". */
 const SITE_ONLY_FIELDS = new Set([
   'pubtype',
   'selected',
@@ -164,10 +130,7 @@ function toAuthor(c: { lastName?: string; firstName?: string; name?: string }): 
   return { display: initials ? `${lastName}, ${initials}` : lastName, lastName, firstName, isSelf };
 }
 
-/* ── Safe HTML from the parser's rich-text output ──────────────────────── */
-
 const ALLOWED_TAGS = /&lt;(\/?)(i|b|em|strong|sup|sub|sc)&gt;/g;
-/** Escape everything, then re-allow the few inline tags the parser emits for LaTeX commands. */
 function safeInline(s: string): string {
   return s
     .replace(/&/g, '&amp;')
@@ -179,17 +142,12 @@ function safeInline(s: string): string {
     );
 }
 const stripTags = (s: string) => s.replace(/<[^>]+>/g, '');
-/** The parser marks paragraph breaks (blank line or \par) with "<p>" in rich-text fields. */
 const paragraphs = (s: string) =>
   s
     .split(/<p>/)
     .map((p) => p.trim())
     .filter(Boolean);
 
-/**
- * Remove site-only fields from a raw BibTeX entry, keeping everything else exactly as written
- * (brace protection, field order, formatting). Walks the entry at brace depth 1.
- */
 function stripSiteFields(entry: string): string {
   const open = entry.indexOf('{');
   const close = entry.lastIndexOf('}');
@@ -221,18 +179,9 @@ function stripSiteFields(entry: string): string {
 }
 
 export interface ReadOptions {
-  /**
-   * Allowed research-theme slugs for the `topic` field (the file names in src/content/research/).
-   * Omit to skip the check.
-   */
   topics?: readonly string[];
 }
 
-/**
- * Parse the text of publications.bib into Publication objects, newest first
- * (year, then month, then title). Throws an Error with a readable message
- * (entry key + field) on any problem.
- */
 export function readPublications(raw: string, opts: ReadOptions = {}): Publication[] {
   return load(raw, opts).sort(
     (a, b) => b.year - a.year || (b.month ?? 0) - (a.month ?? 0) || a.title.localeCompare(b.title),
@@ -336,14 +285,10 @@ function load(raw: string, opts: ReadOptions): Publication[] {
   });
 }
 
-/* ── Citation text (website and PDF CV) ────────────────────────────────── */
-
-/** Separator after author i of n in lists with the owner in bold: "A, B & C". */
 export function authorSep(i: number, n: number): string {
   return i < n - 2 ? ', ' : i === n - 2 ? ' & ' : '';
 }
 
-/** "Nandi, S., Patel, P., & Swain, S." (APA-style author list). */
 function formatAuthorsApa(authors: Author[]): string {
   const names = authors.map((a) => a.display);
   if (names.length <= 1) return names.join('');
@@ -351,10 +296,6 @@ function formatAuthorsApa(authors: Author[]): string {
   return `${names.slice(0, -1).join(', ')}, & ${names.at(-1)}`;
 }
 
-/**
- * APA-like reference. Returns HTML (venue/volume in <i>) and plain text (for copying).
- * Good enough for a website; for a manuscript use the BibTeX with your reference manager.
- */
 export function formatCitation(p: Publication): { html: string; text: string } {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const authors = formatAuthorsApa(p.authors);
@@ -384,7 +325,6 @@ export function formatCitation(p: Publication): { html: string; text: string } {
   return { html: html.replace(/\s+/g, ' ').trim(), text: text.replace(/\s+/g, ' ').trim() };
 }
 
-/** "Journal of Hydrology, 610, 127842" / "AGU Fall Meeting 2024, Abstract H23S-05" (no year). */
 export function venueDetails(p: Publication): string {
   const vol = p.volume && (p.issue ? `${p.volume}(${p.issue})` : p.volume);
   const pages = p.pages && (p.pubtype === 'chapter' || p.pubtype === 'proceedings') && /–/.test(p.pages) ? `pp. ${p.pages}` : p.pages;

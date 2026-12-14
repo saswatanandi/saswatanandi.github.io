@@ -11,7 +11,11 @@ const rest = packages.filter((s) => !s.data.featured);
 const dashboards = items.filter((s) => s.data.kind === 'dashboard');
 ---
 
-<PageLayout title="Software" ridges={3}>
+<PageLayout
+  title="Software"
+  description="Open-source software, scientific computing tools, and decision-support dashboards for hydrology and water resources by Saswata Nandi."
+  ridges={3}
+>
   {
     packages.length > 0 && (
       <section class="group" aria-labelledby="packages">

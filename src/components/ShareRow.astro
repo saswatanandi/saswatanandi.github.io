@@ -1,19 +1,9 @@
 ---
-/**
- * "Share" row at the end of a post or detail page: Copy link, LinkedIn, X, WhatsApp, Email.
- * On phones (when the browser has a share sheet) it shows one "Share" button plus Copy link.
- * Plain links only: no third-party scripts, nothing loads until someone clicks.
- * Clicks are counted as GoatCounter events (share-<channel>-<page path>) when GoatCounter is on.
- * Without JavaScript the links still work (Copy link and the share-sheet button are hidden).
- */
 import Icon from './Icon.astro';
 
 interface Props {
-  /** Absolute URL to share (defaults to this page's canonical URL). */
   url?: string;
-  /** Text shared with the link: the page title (for a paper, "<title>, <Journal> (<year>)"). */
   text: string;
-  /** Optional one-line summary, used in the email body. */
   description?: string;
   class?: string;
 }
@@ -83,7 +73,6 @@ const links = [
       const gc = (window as unknown as { goatcounter?: GC }).goatcounter;
       gc?.count?.({ path: `share-${channel}-${row.dataset.sharePage ?? location.pathname}`, title: `Share: ${channel}`, event: true });
     } catch {
-      /* analytics must never break sharing */
     }
   }
 
@@ -109,7 +98,6 @@ const links = [
     }
   }
 
-  // Phones and tablets with a system share sheet get one "Share" button instead of the icon row.
   const nativeOk =
     typeof navigator.share === 'function' &&
     (matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 40rem)').matches);
@@ -137,7 +125,6 @@ const links = [
       try {
         await navigator.share({ title: row.dataset.shareText, url });
       } catch {
-        /* dismissed */
       }
     }
   });
@@ -204,7 +191,6 @@ const links = [
     padding-inline: 0.9rem;
     border-color: var(--color-border-strong);
   }
-  /* Copy link: idle and done icons share one cell. */
   .share__btn > span:not(:only-child) {
     grid-area: 1 / 1;
     display: inline-flex;
@@ -229,7 +215,6 @@ const links = [
     display: none;
   }
 
-  /* Without JavaScript: only the plain links. With a share sheet: Share + Copy link. */
   .share__native {
     display: none;
   }

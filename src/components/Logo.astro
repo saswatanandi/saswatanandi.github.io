@@ -1,5 +1,4 @@
 ---
-/** Site mark: the "contour drop" (see src/lib/logo.ts). Decorative next to the name. */
 import { markBody } from '../lib/logo';
 
 interface Props {
@@ -7,7 +6,6 @@ interface Props {
   class?: string;
 }
 const { size = 28, class: className } = Astro.props;
-// Unique, deterministic mask id per instance (the mark can appear more than once on a page).
 const g = globalThis as { __logoCount?: number };
 g.__logoCount = (g.__logoCount ?? 0) + 1;
 const id = `logo-${g.__logoCount}`;

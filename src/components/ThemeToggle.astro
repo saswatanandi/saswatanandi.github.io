@@ -8,7 +8,6 @@ import Icon from './Icon.astro';
 </button>
 
 <script>
-  // Toggle between light and dark. Default follows the OS; a click remembers the choice.
   const root = document.documentElement;
   const media = window.matchMedia('(prefers-color-scheme: dark)');
   const current = () => (root.dataset.theme as 'light' | 'dark' | undefined) ?? (media.matches ? 'dark' : 'light');
@@ -28,7 +27,6 @@ import Icon from './Icon.astro';
       try {
         localStorage.setItem('theme', next);
       } catch {
-        /* storage unavailable (private mode) — the choice lasts for this page only */
       }
       label();
     }),
@@ -59,7 +57,6 @@ import Icon from './Icon.astro';
   .theme-toggle :global(svg) {
     grid-area: 1 / 1;
   }
-  /* Show the moon in light mode (→ go dark), the sun in dark mode (→ go light). */
   .theme-toggle :global(.theme-toggle__sun) {
     display: none;
   }
@@ -77,7 +74,6 @@ import Icon from './Icon.astro';
       display: none;
     }
   }
-  /* Without JavaScript the toggle can't work — hide it. */
   :global(html:not(.js)) .theme-toggle {
     display: none;
   }

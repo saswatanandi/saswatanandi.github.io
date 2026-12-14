@@ -1,9 +1,4 @@
 ---
-/**
- * A software card from src/data/software.yaml.
- * `feature` = the large IMDLIB-style card with a code panel (home page and top of /software/).
- * `kind: dashboard` = name, subtitle, description and one "Open <name>" button (no badges or install line).
- */
 import type { CollectionEntry } from 'astro:content';
 import { compactNumber, formatDate } from '../lib/format';
 import CopyButton from './CopyButton.astro';
@@ -23,7 +18,6 @@ const badges = dashboard ? [] : [s.language, s.license && `${s.license} license`
 const stats = s.stats;
 const hasStats = !dashboard && (stats.stars !== null || stats.downloads !== null);
 
-// Tiny highlighter for the code panel: comments, prompts, strings, numbers, keywords.
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const highlight = (line: string) => {
   if (/^\s*#/.test(line)) return `<span class="c">${esc(line)}</span>`;
@@ -279,7 +273,6 @@ const installId = `install-${item.id}`;
     gap: var(--space-2);
     margin-top: var(--space-5);
   }
-  /* Dashboard cards in a row keep their button on one line, at the bottom. */
   .sw--dashboard .sw__links {
     margin-top: auto;
     padding-top: var(--space-5);
@@ -288,7 +281,6 @@ const installId = `install-${item.id}`;
     margin-top: var(--space-4);
   }
 
-  /* Code panel ------------------------------------------------------------- */
   .sw__code {
     min-width: 0;
     overflow: hidden;

@@ -16,8 +16,8 @@
 
 # Optional lines for either form:
 #   must_read: true            # star it and list it under "Must reads"
-#   note: surname-2025         # longer note: src/content/reading/notes/surname-2025.md
-#   post: my-post-folder       # or: link a blog post you wrote about it
+#   note: surname-2025         # longer note: src/content/reading/notes/surname-2025.md ("Read note →")
+#   post: my-post-folder       # or: link a blog post you wrote about it ("Read post →")
 #   authors: Surname, A. and Surname, B.   # type these to override the looked-up ones
 #   venue: Water Resources Research
 #   year: 2025

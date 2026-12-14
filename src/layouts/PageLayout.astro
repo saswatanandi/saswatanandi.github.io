@@ -1,5 +1,4 @@
 ---
-/** Standard inner page: header (eyebrow, title, intro) with quiet hydrograph ridgelines + content. */
 import type { Props as HeadProps } from '../components/BaseHead.astro';
 import Ridgelines from '../components/Ridgelines.astro';
 import BaseLayout from './BaseLayout.astro';
@@ -7,14 +6,10 @@ import BaseLayout from './BaseLayout.astro';
 interface Props extends HeadProps {
   title: string;
   eyebrow?: string;
-  /** Makes the eyebrow a link (e.g. back to the section index). */
   eyebrowHref?: string;
-  /** Narrow, centred reading column for header and body (article pages). */
   narrow?: boolean;
   intro?: string;
-  /** Seed for the header ridgelines (a different storm pattern per page). */
   ridges?: number;
-  /** false = leave this page out of site search. */
   search?: boolean;
 }
 const { title, eyebrow, eyebrowHref, intro, ridges = 1, narrow = false, ...head } = Astro.props;

@@ -1,17 +1,3 @@
-/**
- * Draws a 1200×630 share card (Open Graph image) for one page, at build time.
- *
- *   kicker   small line above the title ("Blog", "Paper · Journal · 2024")
- *   title    large serif title; the font shrinks for long titles
- *   picture  optional: shown on the right (cover-fit, rounded); without one the
- *            card is full width with the site's hydrograph ridgelines along the bottom
- *   byline   the site mark, the owner's name (site.config.yaml) and the site domain, at the top
- *            (the bottom-left is left clear: X lays its own label over that corner)
- *
- * Layout by satori (HTML/CSS-like tree → SVG, text as outlines), rasterised by sharp.
- * Colours are the light "Topographic" palette from src/styles/tokens.css; fonts are the
- * site's own (Source Serif 4 + Inter; static .woff files, since satori cannot read woff2).
- */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
@@ -27,23 +13,18 @@ const C = { bg: '#f7f9fa', text: '#1b2a33', muted: '#45565f', faint: '#5d6d76', 
 export interface CardInput {
   title: string;
   kicker: string;
-  /** Optional line under the title (used when the title is short, e.g. a software name). */
   subtitle?: string;
-  /** Absolute file path of a picture (jpg/png/webp/avif), or undefined for the ridgeline card. */
   image?: string;
-  /** Owner's name and the site's domain, for the footer. */
   name: string;
   domain: string;
-  /** Seed for the ridgeline pattern (a different storm pattern per page). */
   seed: string;
 }
-
-/* ── Fonts (loaded once) ─────────────────────────────────────────────── */
 
 const require = createRequire(import.meta.url);
 const fontFile = (pkg: string, file: string) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
 type Font = { name: string; data: Buffer; weight: 400 | 500 | 600 | 700; style: 'normal' };
 let fonts: Font[] | undefined;
+// satori requires static .woff fonts (woff2 is unsupported).
 function loadFonts(): Font[] {
   if (fonts) return fonts;
   const f = (name: string, pkg: string, weight: Font['weight']): Font[] =>
@@ -57,9 +38,6 @@ function loadFonts(): Font[] {
   return fonts;
 }
 
-/* ── Text fitting ────────────────────────────────────────────────────── */
-
-/** Rough advance widths (in em) for Source Serif 4 semibold: enough to pick a font size. */
 function charWidth(ch: string): number {
   if (ch === ' ') return 0.25;
   if (/[iljtfr.,:;'’!|()\[\]\-]/.test(ch)) return 0.33;
@@ -67,9 +45,8 @@ function charWidth(ch: string): number {
   if (/[A-Z0-9]/.test(ch)) return 0.64;
   return 0.52;
 }
-/** Lines needed to set `text` at `size` px in a column `width` px wide (greedy word wrap). */
 function countLines(text: string, size: number, width: number): number {
-  width /= 1.06; // safety margin: better a size too small than a clipped title
+  width /= 1.06;
   const space = charWidth(' ') * size;
   let lines = 1;
   let x = 0;
@@ -83,7 +60,6 @@ function countLines(text: string, size: number, width: number): number {
   return lines;
 }
 const LEADING = 1.14;
-/** Largest size (from a fixed scale) whose wrapped title fits within maxLines and maxHeight. */
 function fitTitle(text: string, width: number, maxHeight: number, maxLines: number, sizes: number[]) {
   for (const size of sizes) {
     const lines = countLines(text, size, width);
@@ -93,11 +69,8 @@ function fitTitle(text: string, width: number, maxHeight: number, maxLines: numb
   return { size, lines: Math.min(maxLines, Math.floor(maxHeight / (size * LEADING))) };
 }
 
-/* ── Raster pieces ───────────────────────────────────────────────────── */
-
 const dataUri = (buf: Buffer, type: string) => `data:${type};base64,${buf.toString('base64')}`;
 
-/** The ridgeline motif with the CSS custom properties resolved to the light palette. */
 async function ridgesPng(seed: string, width: number, height: number): Promise<string> {
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -134,7 +107,6 @@ async function markPng(size: number): Promise<string> {
   return dataUri(await sharp(Buffer.from(svg)).png().toBuffer(), 'image/png');
 }
 
-/** Picture fitted whole inside its box (no cropping), on white, as a JPEG data URI. */
 async function picture(path: string, width: number, height: number): Promise<string> {
   const buf = await sharp(readFileSync(path))
     .rotate()
@@ -144,8 +116,6 @@ async function picture(path: string, width: number, height: number): Promise<str
     .toBuffer();
   return dataUri(buf, 'image/jpeg');
 }
-
-/* ── The card ────────────────────────────────────────────────────────── */
 
 type Node = { type: string; props: Record<string, unknown> & { style?: Record<string, unknown>; children?: unknown } };
 const el = (type: string, style: Record<string, unknown>, children?: unknown, extra: Record<string, unknown> = {}): Node => ({
@@ -161,10 +131,8 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
   const RIDGE_H = 168;
   const textW = withPic ? OG_WIDTH - PAD - PIC_W - 48 - 56 : OG_WIDTH - 2 * PAD;
 
-  // Vertical room for the title between the kicker and the footer (less a subtitle, if any).
   const subtitle = input.subtitle?.trim();
   const maxH = (withPic ? 380 : 300) - (subtitle ? 90 : 0);
-  // Typographic apostrophes and quotes read better at display size.
   const titleText = input.title
     .replace(/(\w)'(\w)/g, '$1\u2019$2')
     .replace(/(^|[\s(])'/g, '$1\u2018')
@@ -235,7 +203,6 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
     {
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'space-between',
       width: withPic ? textW + PAD : OG_WIDTH,
       height: withPic ? OG_HEIGHT : OG_HEIGHT - RIDGE_H + 40,
       justifyContent: 'flex-start',
@@ -269,7 +236,6 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
       }),
     );
   }
-  // A thin accent rule on the left edge ties the card to the site's headings.
   children.push(el('div', { position: 'absolute', left: 0, top: 0, width: 10, height: OG_HEIGHT, background: C.accent }));
 
   const root = el('div', { display: 'flex', position: 'relative', width: OG_WIDTH, height: OG_HEIGHT, background: C.bg }, children);
@@ -277,12 +243,6 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
   return sharp(Buffer.from(svg)).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 }
 
-/* ── The site card (home page and every page without its own card) ───────── */
-
-/**
- * Mark, name and role over the ridgeline band, as on the home page. Made at every build from
- * site.config.yaml, so changing `name` or `role` there updates the card too.
- */
 export async function renderSiteCard(input: { name: string; role: string; seed: string }): Promise<Buffer> {
   const RIDGE_H = 200;
   const mark = await markPng(96);

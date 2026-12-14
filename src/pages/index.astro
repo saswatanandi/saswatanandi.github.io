@@ -9,7 +9,7 @@ import SoftwareCard from '../components/SoftwareCard.astro';
 import ThemeTile from '../components/ThemeTile.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getSelectedPublications } from '../lib/bibtex';
-import { getNews, getPosts, getReading, getSoftware, getThemes } from '../lib/collections';
+import { getNews, getPosts, getReading, getSoftware, getThemes, readingHref, readingNoteLink } from '../lib/collections';
 import { site } from '../lib/config';
 import { formatDate, formatMonth, formatYearMonth, isoDate } from '../lib/format';
 import { renderInline, renderMarkdown } from '../lib/markdown';
@@ -22,11 +22,11 @@ const selected = getSelectedPublications().slice(0, 4);
 const featured = (await getSoftware()).find((s) => s.data.featured);
 const latestPost = (await getPosts())[0];
 const latestReading = (await getReading())[0];
-
+const latestReadingHref = latestReading ? readingHref(latestReading) : undefined;
+const latestReadingNote = latestReading ? readingNoteLink(latestReading) : undefined;
 ---
 
 <BaseLayout type="profile">
-  <!-- ── Profile ─────────────────────────────────────────────── -->
   <section class="hero" aria-labelledby="hero-name">
     <Ridgelines variant="hero" />
     <div class="container hero__inner">
@@ -107,7 +107,6 @@ const latestReading = (await getReading())[0];
     </div>
   </section>
 
-  <!-- ── Research themes ─────────────────────────────────────── -->
   {
     themes.length > 0 && (
       <section class="container section" aria-labelledby="research">
@@ -123,7 +122,6 @@ const latestReading = (await getReading())[0];
     )
   }
 
-  <!-- ── News + selected publications ────────────────────────── -->
   <div class="container section split">
     {
       news.length > 0 && (
@@ -166,7 +164,6 @@ const latestReading = (await getReading())[0];
     }
   </div>
 
-  <!-- ── Software ────────────────────────────────────────────── -->
   {
     featured && (
       <section class="container section" aria-labelledby="software">
@@ -176,42 +173,73 @@ const latestReading = (await getReading())[0];
     )
   }
 
-  <!-- ── Writing & reading (hidden until there is content) ───── -->
   {
     (latestPost || latestReading) && (
       <section class="container section" aria-labelledby="writing">
         <SectionHeader id="writing" title="Blog and reading" />
         <div class="notes">
           {latestPost && (
-            <a class="note-card" href={`/blog/${latestPost.id}/`}>
-              <span class="note-card__kind">
+            <article class="note-card">
+              <p class="note-card__kind">
                 <Icon name="docs" size={16} /> Latest post
-              </span>
-              <span class="note-card__title">{latestPost.data.title}</span>
-              <span class="note-card__desc">{latestPost.data.description}</span>
-              <time class="note-card__date" datetime={isoDate(latestPost.data.date)}>
-                {formatDate(latestPost.data.date)}
-              </time>
-            </a>
+              </p>
+              <h3 class="note-card__title">
+                <a href={`/blog/${latestPost.id}/`}>{latestPost.data.title}</a>
+              </h3>
+              <p class="note-card__desc">{latestPost.data.description}</p>
+              <div class="note-card__foot">
+                <time class="note-card__date" datetime={isoDate(latestPost.data.date)}>
+                  {formatDate(latestPost.data.date)}
+                </time>
+                <div class="note-card__actions">
+                  <a class="more-link" href={`/blog/${latestPost.id}/`}>
+                    Read post <span aria-hidden="true">→</span>
+                    <span class="visually-hidden">“{latestPost.data.title}”</span>
+                  </a>
+                  <a class="more-link note-card__all" href="/blog/">
+                    All posts <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
           )}
           {latestReading && (
-            <a class="note-card" href={latestReading.data.note ? `/reading/${latestReading.data.note}/` : '/reading/'}>
-              <span class="note-card__kind">
+            <article class="note-card">
+              <p class="note-card__kind">
                 <Icon name="book" size={16} /> Recently read
-              </span>
-              <span class="note-card__title">{latestReading.data.title}</span>
-              <span class="note-card__desc">{latestReading.data.why}</span>
-              <span class="note-card__date">
-                {[
-                  latestReading.data.authors,
-                  latestReading.data.venue,
-                  latestReading.data.year,
-                  `read ${formatYearMonth(latestReading.data.read)}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-            </a>
+              </p>
+              <h3 class="note-card__title">
+                {latestReadingHref ? (
+                  <a href={latestReadingHref}>{latestReading.data.title}</a>
+                ) : (
+                  latestReading.data.title
+                )}
+              </h3>
+              <p class="note-card__desc">{latestReading.data.why}</p>
+              <div class="note-card__foot">
+                <p class="note-card__date">
+                  {[
+                    latestReading.data.authors,
+                    latestReading.data.venue,
+                    latestReading.data.year,
+                    `read ${formatYearMonth(latestReading.data.read)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                <div class="note-card__actions">
+                  {latestReadingNote && (
+                    <a class="more-link" href={latestReadingNote.href}>
+                      {latestReadingNote.label} <span aria-hidden="true">→</span>
+                      <span class="visually-hidden">on “{latestReading.data.title}”</span>
+                    </a>
+                  )}
+                  <a class="more-link note-card__all" href="/reading/">
+                    All reading <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
           )}
         </div>
       </section>
@@ -220,11 +248,9 @@ const latestReading = (await getReading())[0];
 </BaseLayout>
 
 <style>
-  /* Hero ------------------------------------------------------------------ */
   .hero {
     position: relative;
     isolation: isolate;
-    /* the bottom padding is the room the ridgelines live in */
     padding-block: var(--space-8) calc(var(--space-5) + 128px);
   }
   .hero__inner {
@@ -287,12 +313,9 @@ const latestReading = (await getReading())[0];
     width: clamp(240px, 26vw, 320px);
   }
 
-  /* Sections --------------------------------------------------------------- */
   .section {
     margin-top: var(--space-8);
   }
-  /* Research cards: three across on wide screens; below 60rem one per row
-     (each card then lays its picture beside the text, see ThemeTile). */
   .tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -359,7 +382,6 @@ const latestReading = (await getReading())[0];
     white-space: nowrap;
   }
 
-  /* Writing & reading ------------------------------------------------------ */
   .notes {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -374,12 +396,10 @@ const latestReading = (await getReading())[0];
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     color: var(--color-text);
-    text-decoration: none;
     transition: border-color var(--duration) var(--ease);
   }
   .note-card:hover {
-    color: var(--color-text);
-    border-color: var(--color-accent);
+    border-color: var(--color-border-strong);
   }
   .note-card__kind {
     display: inline-flex;
@@ -397,17 +417,48 @@ const latestReading = (await getReading())[0];
     font-weight: 600;
     line-height: var(--leading-snug);
   }
+  .note-card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .note-card__title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
   .note-card__desc {
     color: var(--color-text-muted);
     font-size: var(--text-sm);
   }
-  .note-card__date {
+  .note-card__foot {
     margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+  }
+  .note-card__date {
     color: var(--color-text-faint);
     font-size: var(--text-xs);
   }
+  .note-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+  .note-card__all {
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+  .note-card__all:hover {
+    color: var(--color-accent);
+  }
 
-  /* Responsive ------------------------------------------------------------- */
   @media (max-width: 60rem) {
     .split {
       grid-template-columns: 1fr;

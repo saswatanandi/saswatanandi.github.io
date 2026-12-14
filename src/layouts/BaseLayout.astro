@@ -5,11 +5,9 @@ import Header from '../components/Header.astro';
 import CodeCopy from '../components/blog/CodeCopy.astro';
 
 type Props = HeadProps & {
-  /** false = leave this page out of site search (lists, tag pages). Pages with noindex are always left out. */
   search?: boolean;
 };
 const { search = true, ...head } = Astro.props;
-// Pagefind indexes only what is inside data-pagefind-body, so the header and footer never show in results.
 const indexed = search && !head.noindex;
 ---
 

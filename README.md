@@ -8,7 +8,7 @@ Step-by-step instructions for each kind of update are in **[HOW-TO-UPDATE.md](HO
 
 | I want to change…                     | Edit                                   |
 | ------------------------------------- | -------------------------------------- |
-| Name, title, affiliation, bio, links, nav, citation metrics, analytics | `site.config.yaml` |
+| Name, title, affiliation, bio, links, nav, analytics | `site.config.yaml` |
 | News on the home page                 | `src/data/news.yaml`                   |
 | Publications (list, paper pages, home "Selected") | `src/data/publications.bib` — see below |
 | Software (packages, dashboards) / IMDLIB stats | `src/data/software.yaml`     |
@@ -43,22 +43,7 @@ A ready-to-copy example is in `templates/new-paper.bib`, and the header of `publ
 every field. Your name is bolded automatically (last name "Nandi", first initial "S", set in `src/lib/pubcore.ts`).
 "Copy BibTeX" gives visitors the entry without the site-only fields (`pubtype`, `topic`, `abstract`, …).
 Each paper page carries Google Scholar `citation_*` tags and schema.org data.
-
-**Badges:** each paper's own page shows an Altmetric donut and a Dimensions citation badge (papers with a DOI). They load from
-those services only when scrolled into view, and empty ones hide themselves. Switch them off in
-`site.config.yaml`:
-
-```yaml
-publications:
-  badges:
-    altmetric: true    # false = off
-    dimensions: true
-    in_list: false     # true = also show them in the /publications/ list
-```
-
-The citations / h-index / i10 numbers at the top of `/publications/` are the
-`metrics:` block in `site.config.yaml`, entered by hand. `docs/publications-notes.md` lists what to check
-after the conversion from `publication.txt`.
+`docs/publications-notes.md` lists what to check after the conversion from `publication.txt`.
 
 ## Research themes
 
@@ -106,8 +91,9 @@ Until the file has a published entry, the page says "Nothing here yet".
    failed lookup never stops the build (the DOI is shown as the title until a later build succeeds).
    Without a DOI, give `url` and `title` (and `type: blog`, `report` or `book`).
 3. For a longer note, add `note: surname-2025` and write `src/content/reading/notes/surname-2025.md`
-   (front matter: optional `tags`, `date`, `title`; then Markdown). It appears at `/reading/surname-2025/`
-   and the entry gets a "My note →" link.
+   (front matter: optional `date`, `title`; then Markdown). It appears at `/reading/surname-2025/`
+   and the entry gets a "Read note →" link. Or add `post: <post-folder>` to link a blog post
+   with a "Read post →" link.
 
 A `note:` with no matching file, or a note file that no entry links to, stops the build with a message.
 The newest entry also shows on the home page under "Blog and reading".

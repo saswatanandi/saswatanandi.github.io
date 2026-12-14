@@ -1,12 +1,4 @@
 ---
-/**
- * Hydrograph ridgelines along the bottom edge of a header (see src/lib/ridgelines.ts).
- * Absolutely positioned: the parent must be `position: relative` and reserve
- * room at the bottom (`--ridge-h` is exposed for that).
- *
- * - variant="hero": full motif; a lighter 9-line version is swapped in on phones.
- * - variant="page": quiet 7-line version for inner-page headers; `seed` varies the storms.
- */
 import { HERO_NARROW, HERO_WIDE, pageRidges, ridgeHeight, ridgelinesSvg } from '../lib/ridgelines';
 
 interface Props {
@@ -39,7 +31,6 @@ const narrowH = ridgeHeight(HERO_NARROW);
     z-index: -1;
     pointer-events: none;
     color: var(--color-contour);
-    /* Wider than the viewBox: grow with the viewport so nothing is cropped at the top. */
     height: max(var(--ridge-h), calc(100vw * var(--ridge-ratio)));
     overflow: hidden;
   }

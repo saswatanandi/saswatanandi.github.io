@@ -1,8 +1,4 @@
 ---
-/**
- * Obfuscated email link. The address is stored reversed + base64 in a data attribute
- * and turned into a mailto: link by a tiny script, so simple scrapers don't find it.
- */
 import { encodeEmail } from '../lib/links';
 
 interface Props {
@@ -24,7 +20,6 @@ const { email, class: className, label = 'Email' } = Astro.props;
       a.href = `mailto:${addr}`;
       a.title = addr;
     } catch {
-      /* leave the fallback link */
     }
   });
 </script>

@@ -1,10 +1,8 @@
 ---
-/** A longer note on something read: /reading/<note>/, text from src/content/reading/notes/<note>.md. */
 import type { GetStaticPaths } from 'astro';
 import { render, type CollectionEntry } from 'astro:content';
 import Icon from '../../components/Icon.astro';
 import ShareRow from '../../components/ShareRow.astro';
-import CodeCopy from '../../components/blog/CodeCopy.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
 import { READING_TYPE_ACTION, READING_TYPE_LABEL, getReadingNotes, readingHref } from '../../lib/collections';
 import { formatDate, formatYearMonth, isoDate } from '../../lib/format';
@@ -97,7 +95,6 @@ const pageTitle = note.data.title ?? r.title;
       <a class="more-link" href="/reading/"><span aria-hidden="true">←</span> All reading</a>
     </p>
   </article>
-  <CodeCopy />
 </PageLayout>
 
 <style>

@@ -1,31 +1,13 @@
 #!/usr/bin/env node
-/**
- * Regenerates the raster brand images in public/ from the same generators the
- * site uses (src/lib/logo.ts, src/lib/ridgelines.ts):
- *
- *   public/favicon-32.png        32×32   contour-drop mark (PNG fallback for favicon.svg)
- *   public/apple-touch-icon.png  180×180 white mark on a teal tile
- *
- * Usage:  node scripts/generate-images.mjs
- * Needs:  Node >= 22.18 (runs the .ts libraries directly) and Playwright with
- *         Chromium (`npm i -D playwright && npx playwright install chromium`),
- *         or point PLAYWRIGHT_MODULE at an existing install's index.mjs.
- * The site share card is no longer made here: /og/site.jpg is drawn at every build
- * (src/pages/og/site.jpg.ts).
- */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parse } from 'yaml';
 import { markBody } from '../src/lib/logo.ts';
-import { HERO_WIDE, ridgelinesSvg } from '../src/lib/ridgelines.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 
-const site = parse(readFileSync(join(root, 'site.config.yaml'), 'utf8'));
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const font = (pkg, file) => pathToFileURL(join(root, 'node_modules/@fontsource-variable', pkg, 'files', file)).href;
 
 const LIGHT = { bg: '#f7f9fa', text: '#1b2a33', muted: '#45565f', accent: '#0f6e56', contour: '#0f6e56' };
@@ -45,7 +27,6 @@ const jobs = [
     out: 'public/favicon-32.png',
     w: 32,
     h: 32,
-    // mid teal reads on both light and dark tab strips
     html: page(32, 32, mark(32, '#1d9e75', true)),
     transparent: true,
   },

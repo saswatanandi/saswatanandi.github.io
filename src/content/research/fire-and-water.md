@@ -1,17 +1,17 @@
 ---
-title: Fire, forests and water in mountain watersheds
+title: Fire, forests, and water in mountain watersheds
 order: 1
-summary: Wildfire and forest management reshape how mountain watersheds supply water, and integrated modelling links these changes to streamflow and post-fire erosion.
+summary: Wildfire and forest management alter how mountain watersheds partition and deliver water; coupled ecohydrological modelling links these disturbances to streamflow and post-fire sediment yield.
 image: flare.jpg
 thumbnail: fire-and-water.svg
 image_alt: Screenshot of the FLARE dashboard showing a map of annual erosion severity for 2005 across the Upper San Joaquin River Basin, ranging from low in the southwest to severe and extreme in the upper basin, with a control panel for time period, erodibility method and year.
-image_caption: FLARE, an interactive dashboard I developed to map post-fire erosion risk in the Upper San Joaquin River Basin. Shown here, historical erosion severity for 2005.
+image_caption: FLARE, a decision-support dashboard developed to map post-fire erosion risk across the Upper San Joaquin River Basin (historical erosion severity, 2005).
 collaborators: []
 funding: []
 ---
 
-Forested mountains act as water towers, feeding the rivers and communities downstream. In the western United States and in many other fire-prone regions, these forests are changing quickly as wildfires become larger and more severe. A forest that burns or is thinned uses less water, but what this means for streamflow is hard to predict. It depends on climate, on how soils and vegetation recover, and on how long it has been since the disturbance.
+Mountain headwaters regulate downstream water supply across the western United States and other fire-prone regions, yet intensifying wildfire regimes are rapidly altering their forest structure. While wildfire and forest thinning reduce canopy interception and transpiration, the net streamflow response remains difficult to constrain, governed by regional climate, soil and vegetation recovery trajectories, and time since disturbance.
 
-My current work examines these effects in the Sierra Nevada, whose watersheds supply a large share of California's water. A central part of this work is understanding how changes in forest cover, from wildfire or from thinning, shift the balance between evapotranspiration and streamflow. Fire also changes the land surface in ways that last for years. Burned hillslopes, often bare and water-repellent, erode easily, and the sediment they release can degrade water quality and reduce reservoir storage downstream. To quantify these effects, I built an integrated modelling framework that couples the LANDIS-II forest landscape model, which simulates fire and vegetation change, with the VIC hydrological model and the Modified Universal Soil Loss Equation (MUSLE). The results reach managers through FLARE, a decision support dashboard for the Upper San Joaquin River Basin. Together, this work aims to help water and land managers weigh what fire and forest treatments mean for water supply, in California and in other fire-prone mountain regions.
+In California's Sierra Nevada—a primary source of the state's surface water—my research investigates how wildfire and fuel treatments shift watershed partitioning between evapotranspiration and runoff, alongside persistent post-fire changes in soil hydrology and hillslope stability. Exposed, hydrophobic soils accelerate surface erosion, delivering sediment loads that degrade water quality and diminish downstream reservoir capacity. To quantify these coupled responses, I developed an integrated modelling framework linking the LANDIS-II forest landscape model with the VIC hydrological model and the Modified Universal Soil Loss Equation (MUSLE), and translated its outputs into [FLARE](https://flare.ucwater.org/), a decision-support dashboard for the Upper San Joaquin River Basin. Together, these tools help water and land managers evaluate the hydrological and geomorphic consequences of wildfire and forest management across fire-prone mountain basins.
 
 <!-- figure -->

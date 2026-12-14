@@ -1,10 +1,4 @@
 ---
-/**
- * /publications/ — everything in src/data/publications.bib.
- * Four tabs (journal · chapters · conference · talks), year + research-theme filters.
- * Works without JavaScript: all four sections render one after another with headings;
- * the tabs and filters are added on top when JS runs.
- */
 import Icon from '../../components/Icon.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
@@ -119,7 +113,7 @@ const profiles = [
               </h3>
               <div class="year__items">
                 {items.map((p) => (
-                  <PublicationItem pub={p} variant="list" headingLevel="h4" badges={site.publications.badges.in_list} />
+                  <PublicationItem pub={p} variant="list" headingLevel="h4" />
                 ))}
               </div>
             </section>
@@ -258,7 +252,6 @@ const profiles = [
     max-width: 58rem;
   }
 
-  /* ── Controls (only with JS) ── */
   :global(html:not(.js)) .controls {
     display: none;
   }
@@ -273,7 +266,6 @@ const profiles = [
     border-bottom: 1px solid var(--color-border);
     overflow-x: auto;
     scrollbar-width: none;
-    /* let the focus ring and the selected underline breathe */
     padding-top: 3px;
     margin-inline: -3px;
     padding-inline: 3px;
@@ -282,7 +274,7 @@ const profiles = [
     display: none;
   }
   .tab {
-    position: relative; /* keeps the visually-hidden count brackets inside the scroll box */
+    position: relative;
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -432,7 +424,6 @@ const profiles = [
     display: none;
   }
 
-  /* ── Panels ── */
   .panel + .panel {
     margin-top: var(--space-8);
   }
@@ -454,7 +445,6 @@ const profiles = [
     font-weight: 600;
     color: var(--color-text-faint);
   }
-  /* With tabs the panel heading is redundant visually (kept for screen readers). */
   .is-enhanced .panel__title {
     position: absolute;
     width: 1px;

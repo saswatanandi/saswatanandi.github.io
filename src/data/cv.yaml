@@ -19,12 +19,16 @@
 # "Last updated" in the PDF. Empty = the date the PDF was built.
 updated: ""
 
+# Email shown in the CV PDF header (overrides site.config.yaml; leave empty to use site email).
+email: snandi4@ucmerced.edu
+
 # Short profile paragraph at the top of the CV (**bold** allowed).
-# Note: the numbers here are typed by hand; update them with the metrics in site.config.yaml.
+# Note: the numbers here are typed by hand.
 summary: >-
-  Hydrologist working on wildfire, forest, and hydroclimate extremes — and turning those models into
-  tools agencies actually use. **22 papers** (h-index 11; 605 citations, Google Scholar, Oct 2026); lead developer of **IMDLIB**
-  (**285,000+ downloads**) and **ARWIN** (decision-support dashboard for El Dorado County Water Agency).
+  Hydrologist studying wildfire, forest disturbance, and hydroclimate extremes, with a focus on
+  translating process-based modelling into operational decision-support tools. **24 publications**
+  (h-index 11; 635 citations, Google Scholar, Dec 2026); lead developer of **IMDLIB**
+  (**300,000+ PyPI downloads**) and operational hydroclimate dashboards including **FLARE** and **ARWIN**.
 
 pdf:
   paper: us-letter          # us-letter or a4
@@ -110,10 +114,13 @@ talks:
 software:
   - name: IMDLIB
     url: https://imdlib.readthedocs.io
-    description: Open-source Python package for retrieval, processing, and spatiotemporal analysis of gridded India Meteorological Department (IMD) observational datasets. 285,000+ downloads; community-adopted across India-focused hydroclimate research.
+    description: Open-source Python package for retrieval, processing, and spatiotemporal analysis of gridded India Meteorological Department (IMD) observational datasets. 300,000+ PyPI downloads; community-adopted across India-focused hydroclimate research.
   - name: prismdata
     url: https://prismdata.readthedocs.io
     description: Python package for programmatic access to PRISM climate data over the continental United States.
+  - name: FLARE
+    url: https://flare.ucwater.org/
+    description: Decision-support dashboard for wildfire, hydrology, and soil erosion in the Upper San Joaquin River Basin, mapping soil loss, fire severity, evapotranspiration, runoff, soil moisture, and snowpack.
   - name: ARWIN
     url: https://arwin.edwateragency.org/
     description: Real-time hydroclimate decision-support dashboard for the Upper American River Basin, built and maintained for El Dorado County Water Agency.
@@ -200,7 +207,7 @@ press:
 
 skills:
   - group: Hydrologic & Hydraulic Models
-    items: [VIC, SWAT, LISFLOOD-FP, HEC-Suits]
+    items: [VIC, SWAT, LISFLOOD-FP, HEC-Suite]
   - group: Statistics & Machine Learning
     items: [Copulas, evolutionary single/multi-objective optimization, deep neural networks, bias correction, time-series modelling]
   - group: Programming Languages

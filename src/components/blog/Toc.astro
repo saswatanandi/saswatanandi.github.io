@@ -1,9 +1,4 @@
 ---
-/**
- * Table of contents from the post's h2/h3 headings.
- * Wide screens: a sticky list beside the text column (the column keeps its width).
- * Narrower screens: a collapsed "Contents" box above the text.
- */
 import type { MarkdownHeading } from 'astro';
 
 interface Props {
@@ -43,7 +38,6 @@ const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3)
 </nav>
 
 <script>
-  // Highlight the section being read in the side list.
   const links = new Map<string, HTMLAnchorElement>();
   document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]').forEach((a) => links.set(a.dataset.tocLink!, a));
   const targets = [...links.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
@@ -81,7 +75,6 @@ const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3)
     padding-left: 0.9rem;
   }
 
-  /* Collapsed box above the text. */
   .toc--inline {
     margin-bottom: var(--space-6);
     border: 1px solid var(--color-border);
@@ -98,7 +91,6 @@ const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3)
     padding: 0 var(--space-4) var(--space-4);
   }
 
-  /* Beside the column: only where there is room for it. */
   .toc--side {
     display: none;
   }

@@ -1,13 +1,7 @@
 ---
-/**
- * /publications/<citekey>/ — one page per BibTeX entry: abstract, plain-language summary,
- * figure, links, citation (APA-like + BibTeX, both copyable) and related papers.
- * Carries Google Scholar citation_* meta tags and schema.org JSON-LD.
- */
 import type { GetStaticPaths } from 'astro';
 import CopyButton from '../../components/CopyButton.astro';
 import Icon from '../../components/Icon.astro';
-import PubBadges from '../../components/PubBadges.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
 import ShareRow from '../../components/ShareRow.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
@@ -28,7 +22,6 @@ const themes = await getThemes();
 const themeTitle = new Map(themes.map((t) => [t.id, t.data.title]));
 const pubThemes = pub.topics.map((id) => ({ id, title: themeTitle.get(id) ?? id }));
 
-// Related: other papers sharing a theme — most shared themes first, then newest. Max 4.
 const related = getPublications()
   .filter((p) => p.key !== pub.key)
   .map((p) => ({ p, score: p.topics.filter((t) => pub.topics.includes(t)).length }))
@@ -42,7 +35,6 @@ const details = venueDetails(pub);
 const fullName = (a: Publication['authors'][number]) => (a.firstName ? `${a.firstName} ${a.lastName}` : a.lastName);
 const doiUrl = pub.doi ? `https://doi.org/${pub.doi}` : undefined;
 const abs = (u: string) => new URL(u, Astro.site).toString();
-// Shared link: the DOI when there is one (the paper itself), else this page.
 const shareUrl = doiUrl ?? abs(pub.href);
 const shareText = [pub.title, pub.venue].filter(Boolean).join(', ') + (pub.year ? ` (${pub.year})` : '');
 
@@ -55,7 +47,6 @@ const links = [
   pub.slides && { href: pub.slides, label: 'Slides', icon: 'slides' as const },
 ].filter(Boolean) as { href: string; label: string; icon: 'doi' | 'external' | 'file' | 'github' | 'data' | 'slides'; primary?: boolean }[];
 
-/* ── Google Scholar (Highwire Press) tags ── */
 const [firstPage, lastPage] = (pub.pages ?? '').split('–');
 const containerTag =
   pub.pubtype === 'journal'
@@ -169,7 +160,6 @@ const description = pub.summary ?? (pub.abstract ? `${pub.abstract.slice(0, 180)
         }
         <a class="btn" href="#cite"><Icon name="quote" /> Cite</a>
       </div>
-      <PubBadges doi={pub.doi} />
     </div>
 
     {
@@ -253,7 +243,6 @@ const description = pub.summary ?? (pub.abstract ? `${pub.abstract.slice(0, 180)
 </PageLayout>
 
 <style>
-  /* Paper titles are long: a calmer title size than section pages. */
   :global(.page-header h1) {
     font-size: var(--text-xl);
     max-width: none;

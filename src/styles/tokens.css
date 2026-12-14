@@ -1,15 +1,6 @@
-/* ──────────────────────────────────────────────────────────────────────────
-   Design tokens — "Topographic"
-   Slate ink, teal water, one warm amber accent (used sparingly), paper white.
-   Every colour in the site comes from here. Dark values are defined twice:
-   for the system preference (unless the visitor forced light) and for an
-   explicit [data-theme="dark"] choice.
-   ────────────────────────────────────────────────────────────────────────── */
-
 :root {
   color-scheme: light;
 
-  /* Palette — light */
   --color-bg: #f7f9fa;
   --color-surface: #ffffff;
   --color-surface-2: #eef3f4;
@@ -35,16 +26,14 @@
   --shadow-sm: 0 1px 2px rgb(27 42 51 / 0.06), 0 1px 1px rgb(27 42 51 / 0.04);
   --shadow-md: 0 6px 24px -8px rgb(27 42 51 / 0.18), 0 2px 6px -2px rgb(27 42 51 / 0.08);
 
-  /* Typography */
   --font-display: 'Source Serif 4 Variable', 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-body: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
 
-  /* Type scale (1.2 minor third, fluid at the top end) */
-  --text-xs: 0.8125rem;   /* 13px */
-  --text-sm: 0.875rem;    /* 14px */
-  --text-base: 1.0625rem; /* 17px */
-  --text-md: 1.1875rem;   /* 19px */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.1875rem;
   --text-lg: clamp(1.3rem, 1.15rem + 0.6vw, 1.5rem);
   --text-xl: clamp(1.6rem, 1.35rem + 1vw, 2rem);
   --text-2xl: clamp(2rem, 1.6rem + 1.8vw, 2.75rem);
@@ -54,7 +43,6 @@
   --leading-snug: 1.35;
   --leading-body: 1.65;
 
-  /* Spacing (4px base) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -65,10 +53,7 @@
   --space-8: 4rem;
   --space-9: 6rem;
 
-  /* Layout */
   --width-prose: 72ch;
-  /* Longest line for big page titles (h1). Wide enough that short titles never break
-     early; long titles still wrap to a comfortable measure. */
   --width-heading: 30ch;
   --width-layout: 1100px;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);

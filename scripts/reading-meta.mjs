@@ -1,17 +1,4 @@
 #!/usr/bin/env node
-/**
- * Fills in title / authors / venue / year for reading entries that only have a DOI.
- * Runs automatically before `npm run dev` and `npm run build` (and on GitHub).
- *
- *   src/data/reading.yaml  →  .cache/reading-meta.json   (git-ignored; kept between GitHub builds)
- *
- * For every entry with a `doi` that is missing any of title, authors, venue or year, and whose DOI
- * is not in the cache yet, it asks Crossref (api.crossref.org). The site then fills ONLY the missing
- * fields from the cache when it loads reading.yaml (src/lib/reading-meta.ts): fields you type win.
- *
- * This script never stops the build: no network, an unknown DOI or a broken file only print a
- * warning. Failed lookups are not cached, so they are tried again on the next build.
- */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,11 +13,8 @@ const FIELDS = ['title', 'authors', 'venue', 'year'];
 
 const log = (msg) => console.log(`reading-meta: ${msg}`);
 
-/* ── Cleaning Crossref data ─────────────────────────────────────────────── */
-
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—' };
 
-/** Strip HTML/JATS tags (<i>, <sub>, <scp>, …), decode common entities, collapse whitespace. */
 export function cleanText(s) {
   return String(s ?? '')
     .replace(/<[^>]*>/g, '')
@@ -41,7 +25,6 @@ export function cleanText(s) {
     .trim();
 }
 
-/** "Keith J." → "K. J."; "Jean-Pierre" → "J.-P." */
 function initials(given) {
   return cleanText(given)
     .split(/\s+/)
@@ -56,7 +39,6 @@ function initials(given) {
     .join(' ');
 }
 
-/** Site style: "Beven, K." / "Beven, K. and Binley, A." / "Smith, J., Lee, K. and Rao, P." / "Smith, J. et al." */
 export function formatAuthors(list) {
   const names = (Array.isArray(list) ? list : [])
     .map((a) => {
@@ -64,7 +46,7 @@ export function formatAuthors(list) {
         const ini = a.given ? initials(a.given) : '';
         return ini ? `${cleanText(a.family)}, ${ini}` : cleanText(a.family);
       }
-      return cleanText(a?.name ?? ''); // an organisation
+      return cleanText(a?.name ?? '');
     })
     .filter(Boolean);
   if (names.length === 0) return undefined;
@@ -81,7 +63,6 @@ function yearOf(work) {
   return undefined;
 }
 
-/** Crossref "message" → the fields the site uses (only the ones Crossref has). */
 export function metaFromWork(work) {
   const title = cleanText([].concat(work?.title ?? [])[0]);
   const container = cleanText([].concat(work?.['container-title'] ?? [])[0]);
@@ -96,8 +77,6 @@ export function metaFromWork(work) {
   if (year) meta.year = year;
   return meta;
 }
-
-/* ── Network ────────────────────────────────────────────────────────────── */
 
 class HttpError extends Error {}
 
@@ -130,8 +109,6 @@ async function lookup(doi) {
   }
 }
 
-/* ── Main ───────────────────────────────────────────────────────────────── */
-
 async function main() {
   if (!existsSync(DATA)) return log('src/data/reading.yaml not found — nothing to do');
 
@@ -140,7 +117,6 @@ async function main() {
     const { parse } = await import('yaml');
     items = parse(readFileSync(DATA, 'utf-8'));
   } catch (err) {
-    // The site build reports YAML errors properly; here we just step aside.
     return log(`could not read src/data/reading.yaml (${String(err?.message ?? err).split('\n')[0]}) — skipped`);
   }
   if (!Array.isArray(items)) return;
@@ -154,14 +130,13 @@ async function main() {
     cache = {};
   }
 
-  // DOIs that still need a lookup (deduplicated).
   const todo = new Set();
   const cachedDois = new Set();
   for (const item of items) {
     if (!item || typeof item !== 'object' || typeof item.doi !== 'string') continue;
     const doi = item.doi.trim();
-    if (!/^10\.\d{4,9}\/\S+$/.test(doi)) continue; // the build will explain the problem
-    if (FIELDS.every((f) => item[f] != null && item[f] !== '')) continue; // everything typed
+    if (!/^10\.\d{4,9}\/\S+$/.test(doi)) continue;
+    if (FIELDS.every((f) => item[f] != null && item[f] !== '')) continue;
     const key = doi.toLowerCase();
     if (cache[key]?.title) cachedDois.add(key);
     else todo.add(key);
@@ -212,7 +187,6 @@ async function main() {
   log(parts.join(', '));
 }
 
-// Only run when called as a script (the helpers above can be imported for testing).
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   main()
     .catch((err) => log(`unexpected problem (${err?.message ?? err}) — skipped`))

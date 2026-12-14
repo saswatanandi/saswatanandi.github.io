@@ -1,61 +1,32 @@
-/**
- * "Hydrograph ridgelines" — the site's signature motif.
- *
- * A stack of storm hydrographs drawn back to front, each one filled with the
- * page background so it hides the lines behind it (Joy-Division style). Every
- * storm is a gamma-shaped unit hydrograph: a steep rising limb and a long
- * recession. Storm timing drifts a little from line to line so the stack reads
- * as one landscape.
- *
- * Pure TypeScript with no imports (so scripts/ can run it directly with Node),
- * deterministic (seeded) and theme-aware: colours are CSS custom properties.
- */
-
 type Pt = [number, number];
 
 interface Storm {
-  /** time of the peak, in viewBox x units */
   t: number;
-  /** relative peak height (0–1) */
   a: number;
-  /** time scale (width of the event), in x units */
   w: number;
 }
 
 export interface RidgeOptions {
   width: number;
-  /** number of lines in the stack */
   lines: number;
-  /** vertical distance between baselines */
   spacing: number;
-  /** tallest peak, in y units */
   amplitude: number;
   storms: Storm[];
-  /** storms are muted before envelope[0] and full size after envelope[1] */
   envelope: [number, number];
-  /** the whole stack fades in from the left over this x range */
   fade?: [number, number];
-  /** gap below the front line */
   bottom?: number;
-  /** sampling step along x */
   step?: number;
-  /** muted-storm size on the flat (left) side, 0–1 */
   floor?: number;
   seed?: number;
-  /** unique prefix for the <mask> id (several motifs can share a page) */
   id: string;
-  /** line opacity multipliers */
   frontOpacity?: number;
   backOpacity?: number;
-  /** stroke widths */
   frontWidth?: number;
   backWidth?: number;
   class?: string;
-  /** horizontal anchor when the viewport is narrower than the viewBox */
   align?: 'xMin' | 'xMid' | 'xMax';
 }
 
-/** mulberry32 — tiny seeded PRNG in [0, 1). */
 function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -67,7 +38,6 @@ function rng(seed: number): () => number {
   };
 }
 
-/** Ramer–Douglas–Peucker: drops points on the long flat stretches. */
 function simplify(pts: Pt[], eps: number): Pt[] {
   if (pts.length < 3) return pts;
   const keep = new Uint8Array(pts.length);
@@ -108,10 +78,8 @@ const smoothstep = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** gamma-shaped unit hydrograph, peak = 1 at t = k */
 const uh = (t: number, k: number) => (t <= 0 ? 0 : Math.pow(t / k, k) * Math.exp(k - t));
 
-/** Height of the viewBox needed for a given option set. */
 export function ridgeHeight(o: Pick<RidgeOptions, 'lines' | 'spacing' | 'amplitude' | 'bottom'>): number {
   return Math.ceil((o.bottom ?? 14) + (o.lines - 1) * o.spacing + o.amplitude * 1.1 + 6);
 }
@@ -127,19 +95,19 @@ export function ridgelinesSvg(o: RidgeOptions): string {
 
   let paths = '';
   for (let li = 0; li < L; li++) {
-    const depth = L === 1 ? 1 : li / (L - 1); // 0 = back, 1 = front
+    const depth = L === 1 ? 1 : li / (L - 1);
     const base = H - bottom - (L - 1 - li) * o.spacing;
     const events = o.storms.map((s, si) => ({
       t: s.t + (r() - 0.5) * s.w * 2.2 + li * s.w * 0.16,
       a: s.a * (0.35 + 0.65 * r()) * (0.3 + 0.7 * Math.sin(li * 0.3 + si * 1.9) ** 2),
       w: s.w * (0.75 + 0.5 * r()),
-      k: 1.15 + r() * 0.5, // small k = flashy rise
+      k: 1.15 + r() * 0.5,
     }));
     const pts: Pt[] = [];
     for (let x = -step; x <= W + step; x += step) {
       let q = 0;
       for (const e of events) q += e.a * uh((x - e.t) / e.w + e.k, e.k);
-      q += 0.015 * Math.sin(x / 41 + li * 1.3) + 0.01 * Math.sin(x / 17 + li * 2.3); // baseflow ripple
+      q += 0.015 * Math.sin(x / 41 + li * 1.3) + 0.01 * Math.sin(x / 17 + li * 2.3);
       const amp = o.amplitude * (floor + (1 - floor) * smoothstep(o.envelope[0], o.envelope[1], x));
       pts.push([x, base - Math.min(q, 1.1) * amp]);
     }
@@ -150,7 +118,6 @@ export function ridgelinesSvg(o: RidgeOptions): string {
     const opacity = front
       ? `var(--ridge-front, ${o.frontOpacity ?? 0.85})`
       : `calc(var(--ridge-back, ${o.backOpacity ?? 0.4}) * ${(0.3 + 0.7 * depth).toFixed(2)})`;
-    // The fill closes far below the viewBox, so its closing edges are never stroked on screen.
     paths +=
       `<path d="${d}V${H + 24}H${-step}Z" fill="var(--color-bg)" stroke="${front ? 'var(--color-accent)' : 'currentColor'}"` +
       ` stroke-width="${front ? (o.frontWidth ?? 1.5) : (o.backWidth ?? 1)}" style="stroke-opacity:${opacity}"/>`;
@@ -170,9 +137,6 @@ export function ridgelinesSvg(o: RidgeOptions): string {
   );
 }
 
-/* ── Presets ──────────────────────────────────────────────────────────────── */
-
-/** Home hero, wide screens. Flat "baseflow" under the text, storms on the right. */
 export const HERO_WIDE: Omit<RidgeOptions, 'id'> = {
   width: 1600,
   lines: 15,
@@ -192,7 +156,6 @@ export const HERO_WIDE: Omit<RidgeOptions, 'id'> = {
   ],
 };
 
-/** Home hero, phones: fewer, shorter lines. */
 export const HERO_NARROW: Omit<RidgeOptions, 'id'> = {
   width: 480,
   lines: 9,
@@ -210,7 +173,6 @@ export const HERO_NARROW: Omit<RidgeOptions, 'id'> = {
   ],
 };
 
-/** Quiet version under inner-page headers: few lines, low peaks, right side only. */
 export function pageRidges(seed: number): Omit<RidgeOptions, 'id'> {
   const r = rng(seed * 7919 + 13);
   const storms: Storm[] = [];

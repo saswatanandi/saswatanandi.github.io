@@ -6,25 +6,29 @@
 #   link: https://doi.org/…     # optional
 
 
+- date: 2026-12-14
+  text: Published in *Journal of Hydrologic Engineering* showing that annual atmospheric river frequency outperforms ENSO and PDO in predicting California's regional precipitation extremes.
+  link: /publications/nandi2027atmospheric/
+
 - date: 2026-10-09
-  text: Released **IMDLIB 0.3**, with one function to load IMD gridded data and named regions of India (states, districts, basins and cities).
+  text: Released **IMDLIB 0.3**, introducing a unified loader for IMD gridded datasets and named regions across India (states, districts, basins, and cities).
   link: /blog/imdlib-0-3/
 
-- date: 2026-06-01   # TODO(Saswata): exact publication date
-  text: New paper in **Frontiers in Water** on crop water use in the San Joaquin Valley, and how much water other land uses could save.
+- date: 2026-08-10
+  text: Published in *Frontiers in Water* on agricultural land repurposing and water savings across California's San Joaquin Valley.
   link: https://doi.org/10.3389/frwa.2026.1879797
 
 - date: 2025-12-15
-  text: At **AGU Fall Meeting 2025** with work on how drought affects ecosystem water-use efficiency across the US (with A. Chakraborty, J. Abatzoglou and M. Safeeq).
+  text: Presented at **AGU Fall Meeting 2025** on drought impacts on ecosystem water-use efficiency across the United States (with A. Chakraborty, J. Abatzoglou, and M. Safeeq).
 
-- date: 2025-11-01   # TODO(Saswata): exact publication date
-  text: New paper in **Journal of Water and Climate Change** on how climate change may affect runoff and drought risk in the Upper Bhima basin.
+- date: 2025-11-01
+  text: Published in *Journal of Water and Climate Change* on projected shifts in runoff and hydrological drought risk in the Upper Bhima basin.
   link: https://doi.org/10.2166/wcc.2025.135
 
-- date: 2025-01-15   # TODO(Saswata): exact publication date
-  text: New paper in **Ecohydrology** on how forest management changes the water balance of the upper Kings River Basin.
+- date: 2025-01-15
+  text: Published in *Ecohydrology* on the ecohydrological impacts of forest management across the upper Kings River Basin.
   link: https://doi.org/10.1002/eco.2753
 
-- date: 2024-01-15   # TODO(Saswata): exact publication date
-  text: The **IMDLIB** paper is out in *Environmental Modelling & Software*.
+- date: 2024-01-15
+  text: Published the **IMDLIB** software paper in *Environmental Modelling & Software*.
   link: https://doi.org/10.1016/j.envsoft.2023.105869

@@ -1,16 +1,10 @@
-/**
- * Shared tags: one page per tag (/tags/<slug>/) listing blog posts and reading entries.
- * Tags are compared by slug, so "Remote Sensing" and "remote-sensing" are the same tag.
- */
 import { getCollection } from 'astro:content';
 import { tagSlug, type Post } from './blog';
 import { READING_TYPE_LABEL, getPosts } from './collections';
 
 interface ReadingItem {
   title: string;
-  /** "Paper", "Blog", "Report" or "Book". */
   kind: string;
-  /** Note page on this site, else the DOI or URL, else /reading/. */
   href: string;
   external: boolean;
   source: string;
@@ -28,7 +22,6 @@ export interface Tag {
 
 const visible = (draft: unknown) => import.meta.env.DEV || draft !== true;
 
-/** Reading entries with their tags (tags live only on the entry in reading.yaml). Read-only use of the reading data. */
 async function readingItems(): Promise<{ item: ReadingItem; tags: string[] }[]> {
   const entries = await getCollection('reading', ({ data }) => visible(data.draft));
   const notes = await getCollection('readingNotes', ({ data }) => visible(data.draft));
@@ -36,7 +29,6 @@ async function readingItems(): Promise<{ item: ReadingItem; tags: string[] }[]> 
   const postIds = new Set((await getCollection('blog', ({ data }) => visible(data.draft))).map((p) => p.id));
   return entries
     .map(({ data }) => {
-      // Loose access: the reading data format may gain or rename fields.
       const r = data as Record<string, unknown> & typeof data;
       const noteId = typeof r.note === 'string' ? r.note : undefined;
       const note = noteId ? noteById.get(noteId) : undefined;

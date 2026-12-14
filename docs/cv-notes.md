@@ -86,8 +86,7 @@ Small differences in the existing abstracts:
 - **Grants.** Your CV gives one year each (2024, 2022) and no end year.
 - **Honours.** The MHRD/MoE National Doctoral Fellowship has no year in your CV; add `year:` if you like.
 - **Skills.** Copied as written, including "HEC-Suits". Did you mean "HEC-Suite"? RAPID (used in your papers) is not in the skills list.
-- **Summary.** The profile paragraph repeats hand-typed numbers: 22 papers, h-index 11, 567 citations, 251,000+ downloads. These will go stale, and they differ from `site.config.yaml` (`citations: 600`).
-- **Research Impact.** This section of your CV was not copied. The citation metrics live in `site.config.yaml` (`metrics:`) and are shown on the site.
+- **Summary.** The profile paragraph repeats hand-typed numbers (papers, h-index, citations, downloads) that need manual updates.
 - **References.** Stored in cv.yaml but **hidden** (`show_references: false`). Their email addresses were deliberately left out because this repository is public. Set `show_references: true` if you want them in the PDF, and add `email:` only if each referee agrees.
 - **Phone number.** Your CV shows +1 (209) 749-5962. It is not used anywhere on the site or in the generated PDF.
 
@@ -99,7 +98,6 @@ Small differences in the existing abstracts:
 | `affiliation.name` | University of California, Merced | Sierra Nevada Research Institute (SNRI), UC Merced |
 | `location` | California, USA | Merced, California 95340, USA (e.g. "Merced, California, USA") |
 | `email` | withsaswata@gmail.com | snandi4@ucmerced.edu. Which should the site and PDF show? |
-| `metrics.citations` | 600 | 567 (Google Scholar, 2026); set `metrics.updated` to the date |
 | `links.github` | https://github.com/iamsaswata | same ✓ |
 | `links.orcid`, `links.scholar` | — | same ✓ |
 

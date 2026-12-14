@@ -13,7 +13,9 @@ import {
 } from './src/lib/markdown-plugins.mjs';
 import { redirects } from './src/lib/redirects.mjs';
 
-// https://docs.astro.build/en/reference/configuration-reference/
+const allRedirects = { '/cv': '/cv.pdf', ...redirects };
+const redirectPaths = new Set(Object.keys(allRedirects).map((p) => p.replace(/\/$/, '')));
+
 export default defineConfig({
   site: 'https://saswatanandi.github.io',
   output: 'static',
@@ -23,19 +25,14 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // Leave out the 404 page and pages that only redirect (/cv/ → /cv.pdf, old /en/... addresses).
       filter: (page) => {
-        const path = new URL(page).pathname;
-        return !path.startsWith('/404') && !/^\/cv\/?$/.test(path) && !/^\/en(\/|$)/.test(path);
+        const path = new URL(page).pathname.replace(/\/$/, '');
+        return !path.startsWith('/404') && !redirectPaths.has(path);
       },
     }),
   ],
-  // /cv/ → /cv.pdf (the CV is a PDF only) and every old Hugo address (/en/...), see src/lib/redirects.mjs.
-  // Astro writes a small page with a meta refresh, a canonical link and a visible link.
-  redirects: { '/cv': '/cv.pdf', ...redirects },
+  redirects: allRedirects,
   markdown: {
-    // remark/rehype pipeline with maths (KaTeX, rendered at build time; the page loads only the
-    // self-hosted CSS and fonts) and the small plugins in src/lib/markdown-plugins.mjs.
     processor: unified({
       remarkPlugins: [remarkMath],
       rehypePlugins: [
@@ -48,7 +45,6 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      // Two themes; CSS picks one from the site's light/dark mode (src/styles/prose.css).
       themes: { light: 'vitesse-light', dark: 'vitesse-dark' },
       defaultColor: false,
       langAlias: { terminal: 'text', console: 'text', ipython: 'python', ipython3: 'python' },

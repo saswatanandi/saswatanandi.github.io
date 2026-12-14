@@ -1,32 +1,19 @@
-/**
- * Turns validated cv.yaml data (+ publications) into display-ready sections.
- *
- * Used by the PDF data script (scripts/build-cv-data.mjs → cv/cv.typ).
- * Plain TypeScript with type-only imports: Node can run it directly.
- */
 import type { Cv } from '../schemas/cv';
 import type { Publication, PubType } from './pubcore';
 import { authorSep, venueDetails } from './pubcore.ts';
 
-/** One entry: a date (left column) + a title, muted lines and bullet points under it. */
 interface CvRow {
   when?: string;
   title: string;
   url?: string;
-  /** Secondary lines (organisation, location, …). */
   lines: string[];
-  /** Link for the first secondary line (e.g. the organisation's website). */
   lineUrl?: string;
-  /** Bullet points (the item's `details`). */
   bullets: string[];
 }
-/** A block inside a section: optional sub-heading + rows and/or an inline list. */
 interface CvGroup {
   heading?: string;
   rows: CvRow[];
-  /** Inline list (e.g. journals reviewed for), shown as "A · B · C". */
   list?: string[];
-  /** One line after the list. */
   note?: string;
 }
 export interface CvSection {
@@ -36,15 +23,12 @@ export interface CvSection {
 }
 
 interface CvPubEntry {
-  /** "1." (numbering restarts in each group; 1 = newest) */
   label: string;
   year: number;
   title: string;
   url?: string;
-  /** Authors with the separator that follows each one ("A, B & C"). */
   authors: { name: string; self: boolean; sep: string }[];
   venue?: string;
-  /** "12(3), 45–67" / "pp. 435–448" / "Abstract H23S-05" (same as the website). */
   details?: string;
 }
 export interface CvPubGroup {
@@ -53,11 +37,8 @@ export interface CvPubGroup {
   entries: CvPubEntry[];
 }
 
-/* ── Dates ─────────────────────────────────────────────────────────────── */
-
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "2021" → "2021", "2021-08" → "Aug 2021", "present" → "present". */
 function formatCvDate(d?: string): string | undefined {
   if (!d) return undefined;
   if (d === 'present') return 'present';
@@ -65,13 +46,11 @@ function formatCvDate(d?: string): string | undefined {
   return m ? `${MONTHS[Number(m) - 1]} ${y}` : y;
 }
 
-/** "Aug 2021 – present", "2019 – 2021", "2021" (start only or start = end). */
 function formatRange(start?: string, end?: string): string | undefined {
   const a = formatCvDate(start);
   const b = formatCvDate(end);
   if (a && b) {
     if (a === b) return a;
-    // "Jan – Apr 2015" rather than "Jan 2015 – Apr 2015"
     const [ma, ya] = a.split(' ');
     const [mb, yb] = b.split(' ');
     if (ya && yb && ya === yb) return `${ma} – ${mb} ${yb}`;
@@ -81,14 +60,12 @@ function formatRange(start?: string, end?: string): string | undefined {
   return b === 'present' ? undefined : b;
 }
 
-/** "2026-09-28" → "September 2026". */
 export function formatUpdated(iso: string): string {
   const [y, m] = iso.split('-');
   const long = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   return `${long[Number(m) - 1]} ${y}`;
 }
 
-/** Sort key for "newest first": ongoing items first, then by end/start date. */
 function recency(start?: string, end?: string): string {
   if (end === 'present') return '9999';
   return end ?? start ?? '0000';
@@ -100,9 +77,6 @@ const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(',
 const visible = <T extends { draft?: boolean }>(items: T[]) => items.filter((i) => !i.draft);
 const present = (...lines: (string | undefined | false)[]) => lines.filter((l): l is string => Boolean(l));
 
-/* ── Sections ──────────────────────────────────────────────────────────── */
-
-/** Section order; "publications" is filled in by the caller (see pubGroups). */
 const SECTION_ORDER = [
   'interests',
   'positions',
@@ -140,14 +114,8 @@ const SECTION_TITLES: Record<SectionId, string> = {
   references: 'References',
 };
 
-/** Sections whose rows are "label | text" (no bold title). */
 export const PLAIN_SECTIONS: readonly string[] = ['interests', 'skills'];
 
-/**
- * All non-publication sections, in SECTION_ORDER, empty ones removed.
- * Items keep the order written in cv.yaml (write newest first), except mentoring
- * (sorted newest first).
- */
 export function cvSections(cv: Cv): CvSection[] {
   const s: Partial<Record<SectionId, CvGroup[]>> = {};
 
@@ -353,7 +321,6 @@ export function cvSections(cv: Cv): CvSection[] {
   });
 }
 
-/** "a **b** c" → [{text:"a "}, {text:"b", bold:true}, {text:" c"}] (the only markup allowed in `summary`). */
 export function boldSegments(text: string): { text: string; bold: boolean }[] {
   return text
     .split(/\*\*(.+?)\*\*/g)
@@ -361,7 +328,6 @@ export function boldSegments(text: string): { text: string; bold: boolean }[] {
     .filter((x) => x.text);
 }
 
-/** Inserts `item` (the publications block) at its place in SECTION_ORDER. */
 export function withPublications<T extends { id: string }>(sections: T[], item: T): T[] {
   const rank = (id: string) => SECTION_ORDER.indexOf(id as SectionId);
   const at = sections.findIndex((x) => rank(x.id) > rank('publications'));
@@ -370,9 +336,6 @@ export function withPublications<T extends { id: string }>(sections: T[], item: 
   return out;
 }
 
-/* ── Publications ──────────────────────────────────────────────────────── */
-
-/** Publication groups on the CV, in order (pubtypes from pubcore.ts). */
 const CV_PUB_GROUPS: readonly { id: string; heading: string; types: readonly PubType[] }[] = [
   { id: 'journal', heading: 'Journal articles', types: ['journal'] },
   { id: 'chapter', heading: 'Book chapters', types: ['chapter'] },
@@ -380,10 +343,6 @@ const CV_PUB_GROUPS: readonly { id: string; heading: string; types: readonly Pub
   { id: 'abstract', heading: 'Conference abstracts & talks', types: ['abstract', 'talk'] },
 ];
 
-/**
- * Publications grouped by type, newest first, numbered 1, 2, 3 … from the newest,
- * restarting in each group. `pubs` must already be sorted newest first (readPublications does).
- */
 export function pubGroups(pubs: Publication[]): CvPubGroup[] {
   return CV_PUB_GROUPS.flatMap((g) => {
     const items = pubs.filter((p) => g.types.includes(p.pubtype));

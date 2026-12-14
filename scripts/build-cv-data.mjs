@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-/**
- * Collects everything the PDF CV needs into cv/build/cv-data.json, which cv/cv.typ reads.
- *
- *   src/data/cv.yaml          → validated with src/schemas/cv.ts
- *   site.config.yaml          → name, role, affiliation, contact links (src/schemas/site.ts)
- *   src/data/publications.bib → read by src/lib/pubcore.ts, the same rules the website uses
- *                               (a bib error stops this script, and so the CI deploy, loudly)
- *
- * Sections are built by src/lib/cv.ts.
- * Run via `npm run cv:pdf` (this script + `typst compile`).
- */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,8 +32,6 @@ function validate(file, schema) {
 const cv = validate('src/data/cv.yaml', cvSchema);
 const site = validate('site.config.yaml', siteConfigSchema);
 
-/* ── Publications: the same reader as the website (src/lib/pubcore.ts) ── */
-
 function publications() {
   const topics = readdirSync(join(root, 'src/content/research'))
     .filter((f) => f.endsWith('.md'))
@@ -57,8 +44,6 @@ function publications() {
   }
 }
 
-/* ── Assemble ─────────────────────────────────────────────────────────────── */
-
 const updated = cv.updated ?? new Date().toISOString().slice(0, 10);
 let sections = cvSections(cv).map((s) => ({ kind: 'rows', ...s }));
 if (cv.pdf.publications) {
@@ -68,8 +53,9 @@ if (cv.pdf.publications) {
 
 const bare = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 const siteUrl = (read('astro.config.mjs').match(/site:\s*['"]([^'"]+)['"]/) ?? [])[1];
+const cvEmail = cv.email ?? site.email;
 const contacts = [
-  site.email && { label: site.email, url: `mailto:${site.email}` },
+  cvEmail && { label: cvEmail, url: `mailto:${cvEmail}` },
   siteUrl && { label: bare(siteUrl), url: siteUrl },
   site.links.orcid && { label: `ORCID ${site.links.orcid.split('/').pop()}`, url: site.links.orcid },
   site.links.scholar && { label: 'Google Scholar', url: site.links.scholar },

@@ -1,6 +1,5 @@
 import { z } from 'astro/zod';
 
-/** Empty strings in YAML mean "not set": normalise them to undefined. */
 const optionalText = z
   .string()
   .trim()
@@ -8,24 +7,18 @@ const optionalText = z
   .nullable()
   .transform((v) => (v ? v : undefined));
 
-/** An optional absolute (https://) or site-relative (/path) URL. Empty → undefined. */
 const optionalUrl = optionalText
   .transform((v) => (v === undefined ? v : addScheme(v)))
   .refine((v) => v === undefined || /^https?:\/\/[^\s]+\.[^\s]+$/.test(v) || v.startsWith('/'), {
     message: 'must be a web address like "https://example.org" (or a site path starting with /), or empty',
   });
 
-/** `github.com/x` → `https://github.com/x`. Leaves full URLs and /paths alone. */
 function addScheme(v: string): string {
   if (/^https?:\/\//i.test(v) || v.startsWith('/')) return v;
   if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(v)) return `https://${v}`;
   return v;
 }
 
-/**
- * A profile link that accepts a full URL, a URL without https://, or a bare handle / id.
- * `fromHandle` turns a bare value into a URL (or returns undefined if it doesn't look valid).
- */
 function profileUrl(example: string, fromHandle: (v: string) => string | undefined) {
   return optionalText.transform((v, ctx) => {
     if (v === undefined) return v;
@@ -51,7 +44,7 @@ const links = {
     /^[a-z0-9-]{3,100}$/i.test(v) ? `https://www.linkedin.com/in/${v}` : undefined,
   ),
   bluesky: profileUrl('a Bluesky handle like "@name.bsky.social" or "https://bsky.app/profile/name.bsky.social"', (v) => {
-    if (/bsky\.app\//i.test(v)) return undefined; // a profile URL, possibly without https://
+    if (/bsky\.app\//i.test(v)) return undefined;
     const h = v.replace(/^@/, '');
     if (/^[a-z0-9-]+$/i.test(h)) return `https://bsky.app/profile/${h}.bsky.social`;
     if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(h)) return `https://bsky.app/profile/${h}`;
@@ -63,12 +56,9 @@ const links = {
   researchgate: profileUrl('the full ResearchGate profile URL', () => undefined),
 };
 
-/** A CSS colour such as #0F6E56, rgb(…) or oklch(…). Empty → undefined. */
 const cssColor = optionalText.refine((v) => v === undefined || /^[#a-z0-9(),.%\s/-]+$/i.test(v), {
   message: 'must be a CSS colour like "#0F6E56" or "oklch(55% 0.1 170)", or empty',
 });
-
-const optionalNumber = z.number().nonnegative().nullable().optional();
 
 export const siteConfigSchema = z
   .object({
@@ -99,36 +89,9 @@ export const siteConfigSchema = z
     nav: z
       .array(z.object({ label: z.string().min(1), href: z.string().min(1) }).strict())
       .min(1, 'nav needs at least one item'),
-    metrics: z
-      .object({
-        citations: optionalNumber,
-        h_index: optionalNumber,
-        i10: optionalNumber,
-        source: optionalText,
-        updated: z.coerce.date().nullable().optional(),
-      })
-      .strict()
-      .prefault({}),
-    /** /publications/ settings. */
-    publications: z
-      .object({
-        /** Altmetric donut / Dimensions citation badge next to papers with a DOI (loaded lazily from their servers). */
-        badges: z
-          .object({
-            altmetric: z.boolean().default(true),
-            dimensions: z.boolean().default(true),
-            /** Also show badges in the /publications/ list (default: only on each paper's page). */
-            in_list: z.boolean().default(false),
-          })
-          .strict()
-          .prefault({}),
-      })
-      .strict()
-      .prefault({}),
     analytics: z
       .object({
         goatcounter: optionalText
-          // Accept the full address too: "https://snandi.goatcounter.com/count" → "snandi".
           .transform((v) => v?.replace(/^(https?:\/\/)?([a-z0-9-]+)\.goatcounter\.com.*$/i, '$2'))
           .refine((v) => v === undefined || /^[a-z0-9-]+$/i.test(v), {
             message: 'use only the code (e.g. "saswata" from saswata.goatcounter.com)',

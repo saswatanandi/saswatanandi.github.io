@@ -12,18 +12,17 @@ the log names the file and the field, and the live site stays as it was until yo
 4. [Write a blog post](#write-a-blog-post)
 5. [Write a post as a Jupyter notebook](#write-a-post-as-a-jupyter-notebook)
 6. [Add something to Reading](#add-something-to-reading)
-7. [Update citation numbers](#update-citation-numbers)
-8. [Software (packages and dashboards)](#software)
-9. [Update the CV](#update-the-cv)
-10. [Profile and site settings](#profile-and-site-settings)
-11. [Research themes](#research-themes)
-12. [Headshot and social card](#headshot-and-social-card)
-13. [Comments and visitor counts](#comments-and-visitor-counts)
-14. [Redirect an old address](#redirect-an-old-address)
-15. [Hide or delete something](#hide-or-delete-something)
-16. [If the build fails](#if-the-build-fails)
-17. [First-time setup on your computer](#first-time-setup-on-your-computer)
-18. [Where things are](#where-things-are)
+7. [Software (packages and dashboards)](#software)
+8. [Update the CV](#update-the-cv)
+9. [Profile and site settings](#profile-and-site-settings)
+10. [Research themes](#research-themes)
+11. [Headshot and social card](#headshot-and-social-card)
+12. [Comments and visitor counts](#comments-and-visitor-counts)
+13. [Redirect an old address](#redirect-an-old-address)
+14. [Hide or delete something](#hide-or-delete-something)
+15. [If the build fails](#if-the-build-fails)
+16. [First-time setup on your computer](#first-time-setup-on-your-computer)
+17. [Where things are](#where-things-are)
 
 ---
 
@@ -345,7 +344,7 @@ You can write at three levels:
 2. **A note** — add `note: <name>` and a file `src/content/reading/notes/<name>.md`.
 3. **A blog post** — add `post: <post folder>`.
 
-Levels 2 and 3 both show as "My note →".
+Level 2 shows as "Read note →"; level 3 shows as "Read post →".
 
 Add a block to the top of the list. **With a DOI**, this is enough:
 
@@ -371,9 +370,9 @@ Add a block to the top of the list. **With a DOI**, this is enough:
 - Optional lines:
   - `type: blog` (or `report`, `book`). Without it, the entry is a paper.
   - `must_read: true` puts a star on it and lists it under the "Must reads" button.
-  - `note: harpold-2017` links a longer note (see below).
-  - `post: equifinality-manifesto` links a blog post you wrote about it (the post's folder name).
-    Both show as "My note →". The `why` line can be a why or a what: one line, your takeaway.
+  - `note: harpold-2017` links a longer note (see below), shown as "Read note →".
+  - `post: equifinality-manifesto` links a blog post you wrote about it (the post's folder name),
+    shown as "Read post →". The `why` line can be a why or a what: one line, your takeaway.
   - `authors`, `venue`, `year` (and `title`): type them to override what the DOI lookup finds.
     `authors` is typed as you want it shown, e.g. `Harpold, A., Dettinger, M. and Rajagopal, S.`;
     `year` is a number (no quotes).
@@ -412,32 +411,13 @@ delete that line from the entry and skip the file.
 
 Tags go only on the entry in `reading.yaml`. A note has no `tags:`.
 
-Afterwards the entry appears on /reading/ under "October 2026" with a "My note" link, the note at
+Afterwards the entry appears on /reading/ under "October 2026" with a "Read note" link, the note at
 `/reading/harpold-2017/`, the tags on `/tags/snow/` and `/tags/drought/`, and the newest entry on
 the home page. When the entries use two or more different tags, or some are `must_read`,
 /reading/ shows a "Filter" row.
 
 A `note:` without a matching file, or a note file that no entry links to, stops the build with a
 message. A template is in `templates/reading-entry.yaml`.
-
----
-
-## Update citation numbers
-
-File: `site.config.yaml`, block `metrics`
-
-```yaml
-metrics:
-  citations: 620
-  h_index: 12
-  i10: 13
-  source: Google Scholar
-  updated: 2026-10-01
-```
-
-Copy the numbers from your Google Scholar profile. They appear at the top of /publications/ only.
-`source` and `updated` are for your own record and are not shown. Use `null` to hide a number.
-Numbers have no quotes.
 
 ---
 
@@ -652,8 +632,8 @@ pdf:
 **Optional, on your computer:** `npm run cv:pdf` makes the PDF locally so you can check it before
 pushing (needs Typst, see [First-time setup](#first-time-setup-on-your-computer)).
 
-The `summary` at the top of `cv.yaml` has hand-typed numbers (papers, citations, downloads).
-Update them when you update the metrics.
+The `summary` at the top of `cv.yaml` has hand-typed numbers (papers, citations, downloads);
+keep them current when you update the CV.
 
 ---
 
@@ -672,7 +652,7 @@ location: Boulder, Colorado, USA
 email: saswata@example.edu
 ```
 
-These appear on the home page, in the CV PDF header and in the footer. The email is written into
+These appear on the home page, in the CV PDF header and in the footer (`cv.yaml` can set its own `email:` to override the site email in the PDF). The email is written into
 the page in a hidden form, so spam robots cannot read it. Leave a field as `""` to hide it.
 
 **Bio** (Markdown, on the home page). Keep the `|` and indent every line by two spaces:
@@ -711,19 +691,6 @@ nav:
   - { label: Software, href: /software/ }
   - { label: Reading, href: /reading/ }
   - { label: CV, href: /cv.pdf }
-```
-
-**Citation metrics:** see [Update citation numbers](#update-citation-numbers).
-
-**Paper badges.** Each paper page shows an Altmetric donut and a Dimensions citation count (papers
-with a DOI). Empty badges hide themselves.
-
-```yaml
-publications:
-  badges:
-    altmetric: true    # false = off everywhere
-    dimensions: true   # false = off everywhere
-    in_list: false     # true = also show them in the /publications/ list
 ```
 
 **Analytics and comments:** see [Comments and visitor counts](#comments-and-visitor-counts).
@@ -892,7 +859,7 @@ in `npm run dev`):
 | Blog post | front matter of `index.md` (or the notebook's first cell) |
 | News item | the item in `news.yaml` |
 | Reading entry | the entry in `reading.yaml`. If it has a note, also in the note file (otherwise the build stops). |
-| Reading note only | front matter of the note file. The entry stays and its "My note" link disappears. |
+| Reading note only | front matter of the note file. The entry stays and its "Read note" link disappears. |
 | CV item | the item in `cv.yaml` (positions, education, grants, awards, talks, teaching, mentoring, service items, press, software, references) |
 
 **No draft option:**
@@ -1025,7 +992,7 @@ Before each editing session, run `git pull` to get changes you made on GitHub.
 | Software cards (packages and dashboards) | `src/data/software.yaml` (template: `templates/software-entry.yaml`) |
 | IMDLIB page text | `src/content/software/imdlib.md`, pictures in `src/content/software/images/` |
 | CV | `src/data/cv.yaml` |
-| Name, role, bio, links, menu, metrics, badges, analytics, comments | `site.config.yaml` |
+| Name, role, bio, links, menu, analytics, comments | `site.config.yaml` |
 | Headshot | `public/images/headshot.jpg` |
 | Social card | made at build from `name` and `role` in `site.config.yaml` |
 | Redirects | `src/lib/redirects.mjs` (record: `docs/redirects.md`) |

@@ -1,43 +1,31 @@
 // @ts-check
-/**
- * Old addresses → new addresses. Used by astro.config.mjs (`redirects`), which writes a small
- * page at each old address with a meta refresh, a canonical link and a visible link.
- * The table in docs/redirects.md lists the same map.
- *
- * The old site (Hugo, 2019–2023) put everything under /en/. Any /en/... address not listed here
- * is handled by the 404 page, which tries the same address without /en/ (src/pages/404.astro).
- */
-
-/** Old Hugo post file name → new post folder (src/content/blog/<folder>/). */
 const OLD_POSTS = {
   cdo_install: 'cdo-install',
   imdlib_update_real: 'imdlib-update-real',
   climate_indices_imdlib: 'climate-indices-imdlib',
 };
 
-/** Old publication pages (/en/publication/<type>/<folder>/) → BibTeX keys in src/data/publications.bib. */
 const OLD_PUBLICATIONS = {
   article: {
-    joh_2022: 'nandi2022integrated', // Journal of Hydrology 2022, VIC-RAPID-LISFLOOD-FP
-    h20_2020: 'nandi2020comparative', // H2Open Journal 2020
-    espr_2022: 'nandi2023heatwave', // Environ. Sci. Pollut. Res. (online 2022, 2023 volume)
-    gc_2022: 'nandi2022imerg', // Geocarto International 2022
-    ewra_2017: 'nandi2017distributed', // European Water 2017
-    wrm_2020: 'nandi2020spatiotemporal', // Water Resources Management 2020
+    joh_2022: 'nandi2022integrated',
+    h20_2020: 'nandi2020comparative',
+    espr_2022: 'nandi2023heatwave',
+    gc_2022: 'nandi2022imerg',
+    ewra_2017: 'nandi2017distributed',
+    wrm_2020: 'nandi2020spatiotemporal',
   },
   book: {
-    cciwr_2021: 'nandi2021multiobjective', // Climate Change Impacts on Water Resources (Springer)
-    wmwg_2021: 'nandi2020macroscale', // Water Management and Water Governance (Springer)
-    picsnc_2021: 'nandi2021vic', // Proc. Int. Conf. on Scientific and Natural Computing (Springer)
-    rfict_2018: 'swain2018arima', // Recent Findings in Intelligent Computing Techniques (Springer)
+    cciwr_2021: 'nandi2021multiobjective',
+    wmwg_2021: 'nandi2020macroscale',
+    picsnc_2021: 'nandi2021vic',
+    rfict_2018: 'swain2018arima',
   },
   misc: {
-    igarss_2017: 'swain2017spi', // IGARSS 2017
-    i2ct_2017: 'swain2017regression', // I2CT 2017
+    igarss_2017: 'swain2017spi',
+    i2ct_2017: 'swain2017regression',
   },
 };
 
-/** Old tag and category pages → new tag pages (tags that still exist on the new site). */
 const OLD_TAGS = {
   climate: 'climate',
   tool: 'tool',
@@ -61,7 +49,6 @@ export const redirects = {
   '/en/archive': '/blog/',
   '/en/softwares': '/software/',
   '/en/softwares/imdlib': '/software/imdlib/',
-  // Linked from the IMDLIB repository README (without /en/).
   '/softwares': '/software/',
   '/softwares/imdlib': '/software/imdlib/',
   '/posts': '/blog/',

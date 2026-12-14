@@ -29,6 +29,9 @@ stand in for a feed; the new feed is `/rss.xml`.
 | `/en/archive/` | `/blog/` |
 | `/en/softwares/` | `/software/` |
 | `/en/softwares/imdlib/` | `/software/imdlib/` |
+| `/softwares/` | `/software/` |
+| `/softwares/imdlib/` | `/software/imdlib/` |
+| `/posts/` | `/blog/` |
 | `/en/publication/` | `/publications/` |
 | `/en/presentation/` | `/` |
 | `/en/private/` | `/` |

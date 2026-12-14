@@ -1,14 +1,3 @@
-// Theme 3 figure: an atmospheric river (AR) making landfall in California, with the
-// ENSO (Niño 3.4) and positive-PDO sea-surface-temperature patterns. Writes
-//   src/assets/research/climate-extremes.svg         wide, labelled (theme page)
-//   src/assets/research/climate-extremes.narrow.svg  phones (< 30rem)
-//   src/assets/research/climate-extremes-card.svg    label-free card thumbnail
-// Run: node scripts/figures/make-ar-map.mjs
-//
-// Geography: Natural Earth 1:50m land and countries (public domain) via the `world-atlas`
-// package; US state outlines from the US Census Bureau cartographic boundary files
-// (public domain) via `us-atlas`. The IVT and SST-anomaly fields are SYNTHETIC: analytic
-// shapes chosen to resemble a reanalysis composite, for illustration only — not data.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { geoMercator, geoPath } from 'd3-geo';
@@ -27,12 +16,9 @@ const borders = mesh(countriesTopo, countriesTopo.objects.countries, (a, b) => a
 const stateLines = mesh(statesTopo, statesTopo.objects.states, (a, b) => a !== b);
 const california = feature(statesTopo, statesTopo.objects.states).features.find((f) => f.properties.name === 'California');
 
-// ───────────────────────────── synthetic fields ─────────────────────────────
 const D2R = Math.PI / 180;
-const KM = 111.2; // km per degree of latitude
+const KM = 111.2;
 
-// Catmull-Rom densified AR axis (lon, lat), from the subtropics near Hawaiʻi to landfall
-// on the central California coast (~38.3°N, 123°W) and on across the Sierra Nevada.
 const AXIS_CTRL = [
   [-182, 10.0], [-172, 12.6], [-163, 15.3], [-154, 18.6], [-145.5, 22.6], [-138, 27.0],
   [-131.5, 31.6], [-126.5, 35.4], [-123.1, 38.3], [-119.8, 39.8], [-114, 41.2],
@@ -50,7 +36,6 @@ function catmull(pts, n = 24) {
   return out;
 }
 const AXIS = catmull(AXIS_CTRL);
-// cumulative along-axis distance (km)
 const AXIS_S = [0];
 for (let i = 1; i < AXIS.length; i++) {
   const [a, b] = [AXIS[i - 1], AXIS[i]];
@@ -64,7 +49,6 @@ const LANDFALL_S = (() => {
   return AXIS_S[best];
 })();
 
-// nearest point on the axis: signed cross distance (km, + = equatorward/east side), along distance
 function axisCoords(lon, lat) {
   const c = Math.cos(lat * D2R);
   let best = { d: Infinity, s: 0, side: 1, i: 0 };
@@ -77,7 +61,6 @@ function axisCoords(lon, lat) {
     const px = ax + t * vx, py = ay + t * vy;
     const d = Math.hypot(px, py);
     if (d < best.d) {
-      // cross product of segment direction with (point - nearest): >0 → point to the right (SE side)
       const side = vx * -py - vy * -px < 0 ? 1 : -1;
       best = { d, s: AXIS_S[i] + t * Math.sqrt(L2), side, i };
     }
@@ -86,7 +69,6 @@ function axisCoords(lon, lat) {
 }
 const smooth = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-// deterministic smooth value noise in [-1, 1] (lon/lat in degrees, `sc` = feature size in degrees)
 function noise(lon, lat, sc, seed) {
   const h = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453; return 2 * (x - Math.floor(x)) - 1; };
   const x = lon / sc, y = lat / sc, i = Math.floor(x), j = Math.floor(y);
@@ -95,31 +77,23 @@ function noise(lon, lat, sc, seed) {
 }
 const fbm = (lon, lat, sc, seed) => 0.6 * noise(lon, lat, sc, seed) + 0.3 * noise(lon, lat, sc / 2.1, seed + 7) + 0.1 * noise(lon, lat, sc / 4.3, seed + 13);
 
-// Integrated vapour transport, kg m⁻¹ s⁻¹
 function ivt(lon, lat) {
   const a = axisCoords(lon, lat);
   const { s, side } = a;
-  // ragged edges: perturb the cross-stream distance with smooth multi-scale noise
   const d = Math.max(0, a.d + 170 * fbm(lon, lat, 6.5, 1) + 60 * noise(lon, lat, 2.2, 2));
-  // core strength along the river: builds from the tropics, peaks offshore, orographic decay inland
   let peak = 300 + 680 * smooth(s, 0, 0.45 * AXIS_LEN) - 110 * smooth(s, 0.6 * AXIS_LEN, LANDFALL_S);
   if (s > LANDFALL_S) peak *= Math.exp(-(s - LANDFALL_S) / 300);
-  // narrower, sharper poleward (cold-front) flank; broader equatorward flank; widens toward its source
   const w = 1 + 0.6 * (1 - smooth(s, 0, 0.5 * AXIS_LEN));
   const sig = (side < 0 ? 190 : 290) * w;
   let v = peak * Math.exp(-(d * d) / (2 * sig * sig));
-  if (s <= 1) v *= Math.exp(-a.d / 700); // fade beyond the upstream end
-  // embedded moisture maxima along the stream
+  if (s <= 1) v *= Math.exp(-a.d / 700);
   v *= 1 + 0.1 * noise(s / 111, 0, 6, 3);
-  // moisture wrapping into the parent cyclone, poleward of landfall
   const cyc = 290 * Math.exp(-(((lon + 131) / 7) ** 2) - (((lat - 41.5) / 4) ** 2));
-  // tropical reservoir (trade-wind / ITCZ belt), patchy
   const trop = 225 * Math.exp(-(((lat - 9) / 6.5) ** 2)) * (1 + 0.25 * fbm(lon, lat, 6, 5));
   const eddy = 45 * fbm(lon, lat, 4, 9) * smooth(lat, 12, 28);
   return Math.max(0, v + cyc * (1 + 0.3 * fbm(lon, lat, 3, 11)) + trop + eddy);
 }
 
-// NA west-coast longitude by latitude (for the coastal warm band of the positive PDO)
 const COAST = [[10, -93], [18, -106], [23, -111], [28, -115.5], [32, -117.5], [35, -121], [40, -124.5], [45, -124.2], [50, -127.5], [55, -133], [58, -138], [60, -146], [62, -152]];
 const coastLon = (lat) => {
   if (lat <= COAST[0][0]) return COAST[0][1];
@@ -128,7 +102,6 @@ const coastLon = (lat) => {
   }
   return COAST[COAST.length - 1][1];
 };
-// SST anomaly, °C: El Niño warm tongue + positive-PDO horseshoe (warm coast, cool central N Pacific)
 function ssta(lon, lat) {
   const nino = 1.9 * Math.exp(-(((lat + 0.5) / 6.5) ** 2)) * Math.exp(-(((lon + 128) / 26) ** 2)) * smooth(lon, -205, -175);
   const coast = 1.05 * Math.exp(-(((lon - coastLon(lat)) / 9) ** 2)) * smooth(lat, 8, 16) * (1 - smooth(lat, 58, 64));
@@ -137,7 +110,6 @@ function ssta(lon, lat) {
   return nino + coast + cool + edd;
 }
 
-// grid (lon −205…−95, lat −16…68, 0.5°)
 const G = { lon0: -205, lat0: -16, d: 0.5, nx: 221, ny: 169 };
 const sample = (fn) => {
   const v = new Float64Array(G.nx * G.ny);
@@ -151,10 +123,8 @@ const cIVT = contours().size([G.nx, G.ny]).thresholds([250, 500, 750])(IVT);
 const cWarm = contours().size([G.nx, G.ny]).thresholds([0.5, 1.0, 1.5])(SST);
 const cCool = contours().size([G.nx, G.ny]).thresholds([0.5, 1.0])(SSTneg);
 
-// ───────────────────────────── drawing helpers ─────────────────────────────
 const f1 = (x) => Math.round(x * 10) / 10;
 
-// drop projected points closer than `tol` px to the previous kept one (keeps files small)
 function thinStream(tol) {
   return (out) => {
     let last = null, pending = null, inLine = false;
@@ -173,8 +143,6 @@ function thinStream(tol) {
 }
 
 function makeMap(cfg) {
-  // Mercator (conformal: coastline shapes are true; parallels and meridians stay straight,
-  // as in most reanalysis composite maps). Latitude range [latS, latN] fills the frame height.
   const { W, H, lon0, latS, latN } = cfg;
   const merc = (la) => Math.log(Math.tan(Math.PI / 4 + (la * D2R) / 2));
   const k = H / (merc(latN) - merc(latS));
@@ -183,7 +151,6 @@ function makeMap(cfg) {
   const thin = thinStream(cfg.tol ?? 0.7);
   const path = geoPath({ stream: (s) => proj.stream(thin(s)) }).digits(1);
   const P = (lon, lat) => proj([lon, lat]);
-  // contour MultiPolygons live in grid space; project them planar (no spherical winding)
   const gridPath = (mp) => {
     let d = '';
     for (const poly of mp.coordinates) for (const ring of poly) {
@@ -253,12 +220,10 @@ function drawMap(cfg) {
   s += `<defs><clipPath id="${p}-clip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>`;
   s += `<pattern id="${p}-hatch" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="${p}-hl" x1="0" y1="0" x2="0" y2="4.5"/></pattern></defs>\n`;
   s += `<g clip-path="url(#${p}-clip)">\n<rect class="${p}-sea" width="${W}" height="${H}"/>\n`;
-  // geometry used twice (fill + outline) is defined once and drawn with <use>
   let defs = '';
   const def = (id, d) => { defs += `<path id="${p}-${id}" d="${d}"/>`; return `#${p}-${id}`; };
   const use = (href, cls) => `<use href="${href}" class="${p}-${cls}"/>`;
   let body = '';
-  // SST anomalies (under the land, which masks them)
   if (cfg.sst !== false) {
     const wr = cWarm.map((c, k) => (c.coordinates.length ? def('w' + k, gridPath(c)) : null));
     const cr = cCool.map((c, k) => (c.coordinates.length ? def('c' + k, gridPath(c)) : null));
@@ -268,23 +233,18 @@ function drawMap(cfg) {
     cr.forEach((h) => { if (h) body += use(h, 'cl'); });
     body += '\n';
   }
-  // graticule (straight lines in Mercator)
   let g = '';
   for (let lo = -230; lo <= -60; lo += 10) { const x = P(lo, 0)[0]; if (x > 0 && x < W) g += `M${f1(x)},0V${H}`; }
   for (let la = -20; la <= 80; la += 10) { const y = P(cfg.lon0, la)[1]; if (y > 0 && y < H) g += `M0,${f1(y)}H${W}`; }
   body += `<path class="${p}-grat" d="${g}"/>\n`;
-  // land
   const LAND = def('land', path(land)), CA = def('ca', path(california));
   body += use(LAND, 'land') + use(CA, 'ca') + '\n';
-  // IVT (above land: the river crosses the coast)
   const ir = cIVT.map((c, k) => (c.coordinates.length ? def('i' + k, gridPath(c)) : null));
   ir.forEach((h, k) => { if (h) body += use(h, 'i' + (k + 1)); });
   if (cfg.iedge !== false) ir.forEach((h) => { if (h) body += use(h, 'iedge'); });
-  // borders and coast on top
   body += `\n<path class="${p}-st" d="${path(stateLines)}"/>\n<path class="${p}-ctry" d="${path(borders)}"/>\n`;
   body += use(LAND, 'coast') + use(CA, 'caedge') + '\n';
   s += `<defs>${defs}</defs>\n` + body;
-  // IVT vectors on a regular screen grid (direction: local flow along the river), length ∝ IVT
   if (cfg.quiver !== false) {
     const sp = cfg.qsp ?? 19, Lmax = cfg.qlen ?? 17, hw = cfg.qhead ?? 2.6;
     const out = { q: ['', ''], q3: ['', ''] };
@@ -306,7 +266,6 @@ function drawMap(cfg) {
     }
     for (const k of ['q', 'q3']) if (out[k][0]) s += `<path class="${p}-${k}" d="${out[k][0]}"/><path class="${p}-${k}h" d="${out[k][1]}"/>\n`;
   }
-  // Niño 3.4 box
   if (cfg.nino !== false) {
     const r = [];
     for (let lo = -170; lo <= -120; lo += 1) r.push([lo, 5]);
@@ -317,7 +276,6 @@ function drawMap(cfg) {
   return { s, m: { ...m, H } };
 }
 
-// graticule labels just inside the frame edges
 function edgeLabels(m, cfg, lats, lons) {
   const { P, H } = m, { W, p } = cfg;
   let s = '';
@@ -337,7 +295,6 @@ const txt = (m, cfg, t, lon, lat, cls = '', anchor = 'start', dx = 0, dy = 0, ro
   const X = f1(x + dx), Y = f1(y + dy);
   return `<text class="${cfg.p}-t ${cls}" x="${X}" y="${Y}"${anchor !== 'start' ? ` text-anchor="${anchor}"` : ''}${rot ? ` transform="rotate(${f1(rot)} ${X} ${Y})"` : ''}>${t}</text>`;
 };
-// screen angle of the AR axis at an along-axis fraction, and a point offset `off` px to its left (poleward)
 const axisLabel = (m, frac, off) => {
   const i = AXIS_S.findIndex((v) => v >= frac * AXIS_LEN);
   const [x1, y1] = m.P(...AXIS[i - 3]), [x2, y2] = m.P(...AXIS[i + 3]), [x, y] = m.P(...AXIS[i]);
@@ -347,7 +304,6 @@ const axisLabel = (m, frac, off) => {
 const rtxt = (cfg, t, x, y, ang, cls) =>
   `<text class="${cfg.p}-t ${cls}" x="${f1(x)}" y="${f1(y)}" text-anchor="middle" transform="rotate(${f1(ang)} ${f1(x)} ${f1(y)})">${t}</text>`;
 
-// legend blocks (each returns svg; x,y = top-left of the block's title baseline)
 const sub = (p, t) => `<tspan class="${p}-nh" style="font-weight:450">${t}</tspan>`;
 function legIVT(cfg, x, y, sw = 38) {
   const { p } = cfg, fs = cfg.fs ?? 12;
@@ -370,7 +326,6 @@ function legModes(cfg, x, y) {
   return s + '</g>';
 }
 
-// ───────────────────────────── wide (theme page) ─────────────────────────────
 {
   const cfg = { p: 'ar', W: 720, H: 500, mapH: 446, lon0: -151, latS: -8, latN: 56, fs: 12 };
   const { s: base, m } = drawMap(cfg);
@@ -379,27 +334,22 @@ function legModes(cfg, x, y) {
   s += txt(m, cfg, 'PACIFIC OCEAN', -128, 15, `${cfg.p}-oc`, 'middle');
   const L = axisLabel(m, 0.47, 30);
   s += rtxt(cfg, 'Atmospheric river', L.x, L.y, L.ang, `${cfg.p}-ar`);
-  // Hawaiʻi: label south of the islands with a short leader
   const [hx, hy] = m.P(-157.3, 19.6), [hx2, hy2] = m.P(-151, 12.2);
   s += `<path class="${cfg.p}-lead" d="M${f1(hx + 2)},${f1(hy + 2)}L${f1(hx2)},${f1(hy2)}"/>` + `<text class="${cfg.p}-t" x="${f1(hx2 + 3)}" y="${f1(hy2 + 10)}">Hawaiʻi</text>`;
   s += txt(m, cfg, 'California', -117.2, 34.6, `${cfg.p}-b`, 'start', 0, 0);
-  // landfall marker + leader into Nevada/Utah
   const [lx, ly] = m.P(-123.1, 38.3), [tx, ty] = m.P(-112, 45.5);
   s += `<path class="${cfg.p}-lead" d="M${f1(lx + 3)},${f1(ly - 3)}L${f1(tx - 3)},${f1(ty + 4)}"/><circle class="${cfg.p}-dot" cx="${f1(lx)}" cy="${f1(ly)}" r="3.6"/>`;
   s += `<text class="${cfg.p}-t" x="${f1(tx)}" y="${f1(ty - 7)}"><tspan class="${cfg.p}-b">Landfall</tspan><tspan x="${f1(tx)}" dy="15">extreme precipitation</tspan></text>`;
-  // climate modes
   s += txt(m, cfg, 'ENSO · Niño 3.4', -145, 5, `${cfg.p}-wt`, 'middle', 0, -7);
   s += txt(m, cfg, 'PDO, positive phase', -170, 40, `${cfg.p}-b`, 'middle', 0, 0);
   s += txt(m, cfg, 'cool central North Pacific', -170, 40, '', 'middle', 0, 15);
   s += txt(m, cfg, 'warm coastal waters', -132, 51, `${cfg.p}-wt`, 'end', 0, 0);
-  // legend strip below the map
   const ly0 = m.H + 20;
   s += legIVT(cfg, 2, ly0) + legSST(cfg, 250, ly0) + legModes(cfg, 470, ly0) + '\n';
   writeFileSync(OUT + 'climate-extremes.svg', s + '</svg>\n');
   console.log('wide', Buffer.byteLength(s));
 }
 
-// ───────────────────────────── narrow (phones) ─────────────────────────────
 {
   const cfg = { p: 'arn', W: 400, H: 546, mapH: 440, lon0: -140.8, latS: -7, latN: 51, fs: 13, tol: 0.6, qsp: 17, qlen: 14, qhead: 2.3 };
   const { s: base, m } = drawMap(cfg);
@@ -419,7 +369,6 @@ function legModes(cfg, x, y) {
   console.log('narrow', Buffer.byteLength(s));
 }
 
-// ───────────────────────────── card thumbnail (no text) ─────────────────────────────
 {
   const cfg = { p: 'arc', W: 640, H: 340, lon0: -139, latS: 11, latN: 49, tol: 0.9, qsp: 22, qlen: 19, qhead: 3 };
   cfg.css = `.arc-coast{stroke-width:.9}.arc-caedge{stroke-width:1.4}.arc-frame{display:none}.arc-sea{fill:none}.arc-q,.arc-q3{stroke-width:1.1}`;

@@ -1,6 +1,5 @@
 @import './tokens.css';
 
-/* ── Reset ──────────────────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -65,7 +64,6 @@ ol[role='list'] {
   padding: 0;
 }
 
-/* ── Typography ─────────────────────────────────────────────────────────── */
 h1,
 h2,
 h3,
@@ -75,13 +73,6 @@ h4 {
   line-height: var(--leading-tight);
   letter-spacing: -0.012em;
   color: var(--color-text);
-  /*
-   * Heading wrap rule (site-wide): fill each line naturally (greedy wrap).
-   * Never "balance": it splits short titles into two even halves and leaves a large gap on
-   * the first line (e.g. "Modelling a / changing water cycle" inside a card).
-   * Only the big page title (h1) and long publication titles use "pretty", which keeps lines
-   * full and just avoids a single stranded last word.
-   */
   text-wrap: wrap;
 }
 h1 {
@@ -137,7 +128,6 @@ pre {
   font-size: 0.9em;
 }
 
-/* ── Layout helpers ─────────────────────────────────────────────────────── */
 .container {
   width: 100%;
   max-width: calc(var(--width-layout) + 2 * var(--gutter));
@@ -174,7 +164,6 @@ pre {
   color: var(--color-bg);
 }
 
-/* Small-caps style eyebrow used above section titles */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -187,7 +176,6 @@ pre {
   color: var(--color-accent);
 }
 
-/* ── Prose (Markdown) ───────────────────────────────────────────────────── */
 .prose {
   max-width: var(--width-prose);
   color: var(--color-text);
@@ -215,7 +203,6 @@ pre {
   font-style: italic;
 }
 
-/* ── Buttons ────────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -258,7 +245,6 @@ pre {
   color: var(--color-on-accent);
 }
 
-/* Text link with arrow, e.g. "All publications →" */
 .more-link {
   display: inline-flex;
   align-items: center;
@@ -275,7 +261,6 @@ pre {
   transform: translateX(3px);
 }
 
-/* Tags / chips */
 .chip {
   display: inline-flex;
   align-items: center;

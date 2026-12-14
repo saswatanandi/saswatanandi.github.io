@@ -30,7 +30,7 @@
 #    must_read  true = star it and list it under "Must reads"     optional
 #    note       file name of a longer note in src/content/reading/notes/ (without .md)   optional
 #    post       folder name of a blog post about it, e.g. equifinality-manifesto        optional
-#               (note or post: either one shows a "My note →" link)
+#               (note shows "Read note →"; post shows "Read post →")
 #    authors, venue, year   type them to override the looked-up ones                     optional
 #    draft      true = hidden on the live site                    optional
 #

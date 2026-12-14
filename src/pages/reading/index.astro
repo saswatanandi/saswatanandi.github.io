@@ -1,15 +1,10 @@
 ---
-/**
- * /reading/: papers, posts, reports and books from src/data/reading.yaml, grouped by the month read,
- * with a filter (tags, and "Must reads" when some entries have must_read: true).
- */
 import Icon from '../../components/Icon.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
-import { READING_TYPE_LABEL, getReading, readingHref, readingNoteHref } from '../../lib/collections';
+import { READING_TYPE_LABEL, getReading, readingHref, readingNoteLink } from '../../lib/collections';
 
 const items = await getReading();
 
-// Group by month read (already newest first).
 const groups: { month: string; label: string; items: typeof items }[] = [];
 for (const r of items) {
   const last = groups.at(-1);
@@ -26,7 +21,6 @@ for (const r of items) {
     });
 }
 
-// Tags, most used first.
 const counts = new Map<string, number>();
 for (const r of items) for (const t of r.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
 const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
@@ -90,6 +84,7 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
             <ol role="list" class="entries">
               {g.items.map((r) => {
                 const href = readingHref(r);
+                const noteLink = readingNoteLink(r);
                 return (
                   <li class="entry" data-tags={r.data.tags.join(' ')} data-must-read={r.data.must_read ? 'true' : undefined}>
                     <p class="entry__kind">
@@ -117,7 +112,7 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
                       </p>
                     )}
                     <p class="entry__why">{r.data.why}</p>
-                    {(r.data.tags.length > 0 || readingNoteHref(r)) && (
+                    {(r.data.tags.length > 0 || noteLink) && (
                       <div class="entry__foot">
                         {r.data.tags.length > 0 && (
                           <ul role="list" class="entry__tags" aria-label="Tags">
@@ -130,9 +125,9 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
                             ))}
                           </ul>
                         )}
-                        {readingNoteHref(r) && (
-                          <a class="more-link entry__note" href={readingNoteHref(r)}>
-                            My note <span aria-hidden="true">→</span>
+                        {noteLink && (
+                          <a class="more-link entry__note" href={noteLink.href}>
+                            {noteLink.label} <span aria-hidden="true">→</span>
                             <span class="visually-hidden">on “{r.data.title}”</span>
                           </a>
                         )}
@@ -150,8 +145,6 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
 </PageLayout>
 
 <script>
-  // Filter (the list works without it): one tag and/or "Must reads".
-  // ?tag=x and ?must=1 in the address select them.
   const root = document.querySelector<HTMLElement>('[data-reading]');
   const bar = root?.querySelector<HTMLElement>('[data-filter]');
   if (root && bar) {
@@ -199,7 +192,7 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
       const b = target.closest<HTMLButtonElement>('button[data-tag]');
       if (b) {
         tag = b.dataset.tag ?? '';
-        if (!tag) must = false; // "All" clears everything
+        if (!tag) must = false;
         apply(true);
       }
     });
@@ -224,7 +217,6 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
     padding-bottom: var(--space-8);
   }
 
-  /* Filter ----------------------------------------------------------------- */
   .filter {
     display: flex;
     flex-wrap: wrap;
@@ -276,7 +268,6 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
     display: none;
   }
 
-  /* Months and entries ----------------------------------------------------- */
   .month + .month {
     margin-top: var(--space-7);
   }
@@ -381,7 +372,6 @@ const showFilter = tags.length > 1 || (mustReads > 0 && mustReads < items.length
     margin-left: auto;
   }
 
-  /* Empty state ------------------------------------------------------------ */
   .empty {
     display: flex;
     align-items: flex-start;

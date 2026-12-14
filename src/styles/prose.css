@@ -1,11 +1,5 @@
-/* ──────────────────────────────────────────────────────────────────────────
-   Markdown extras for posts and notes (.prose): code blocks (Shiki, two themes),
-   copy button, maths (KaTeX), figures, callouts, tables, heading anchors.
-   The Markdown side is in src/lib/markdown-plugins.mjs.
-   ────────────────────────────────────────────────────────────────────────── */
 @import 'katex/dist/katex.min.css';
 
-/* ── Inline code ─────────────────────────────────────────────────────────── */
 .prose :not(pre) > code {
   padding: 0.1em 0.35em;
   border-radius: 4px;
@@ -14,7 +8,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ── Code blocks ─────────────────────────────────────────────────────────── */
 .prose .code-block {
   position: relative;
 }
@@ -34,15 +27,13 @@
 .prose pre code {
   font-size: inherit;
 }
-/* Shiki dual themes (defaultColor: false): pick the light or dark colour from the site theme. */
 .astro-code,
 .astro-code span {
   color: var(--shiki-light);
   font-style: var(--shiki-light-font-style);
   font-weight: var(--shiki-light-font-weight);
 }
-/* Two vitesse-light colours (strings, comments) are too faint on white for WCAG AA: darken them.
-   Light mode only; the dark-mode rules below are more specific and win there. */
+/* Darken low-contrast vitesse-light string/comment tokens for WCAG AA. */
 .astro-code span[style*='--shiki-light:#B56959'] {
   color: #9a4c3e;
 }
@@ -106,7 +97,6 @@ html:not(.js) .code-copy {
   display: none;
 }
 
-/* ── Maths ───────────────────────────────────────────────────────────────── */
 .prose .katex {
   font-size: 1.08em;
 }
@@ -116,7 +106,6 @@ html:not(.js) .code-copy {
   padding-block: 0.25em;
 }
 
-/* ── Figures ─────────────────────────────────────────────────────────────── */
 .prose img {
   border-radius: var(--radius-sm);
 }
@@ -134,12 +123,10 @@ html:not(.js) .code-copy {
   text-align: center;
 }
 
-/* Notebook HTML outputs (pandas tables): scroll sideways on narrow screens. */
 .prose .nb-html {
   overflow-x: auto;
 }
 
-/* ── Tables ──────────────────────────────────────────────────────────────── */
 .prose .table-wrap {
   overflow-x: auto;
 }
@@ -160,7 +147,6 @@ html:not(.js) .code-copy {
   font-weight: 600;
 }
 
-/* ── Callouts: > [!NOTE] ────────────────────────────────────────────────── */
 .prose .callout {
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--color-accent);
@@ -190,7 +176,6 @@ html:not(.js) .code-copy {
   color: var(--color-warm-text);
 }
 
-/* ── Headings: "link to this section" ───────────────────────────────────── */
 .prose .heading-anchor {
   display: inline-flex;
   vertical-align: middle;
@@ -211,7 +196,6 @@ html:not(.js) .code-copy {
   margin-top: 1.4em;
 }
 
-/* ── Misc ────────────────────────────────────────────────────────────────── */
 .prose hr {
   border: 0;
   border-top: 1px solid var(--color-border);

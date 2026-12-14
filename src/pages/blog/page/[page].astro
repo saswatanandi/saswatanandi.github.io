@@ -1,5 +1,4 @@
 ---
-/** /blog/page/2/, /blog/page/3/, … (only when there are more than POSTS_PER_PAGE posts). */
 import type { GetStaticPaths } from 'astro';
 import PostList from '../../../components/blog/PostList.astro';
 import Pager from '../../../components/blog/Pager.astro';
@@ -27,7 +26,14 @@ interface Props {
 const { page, total, posts } = Astro.props;
 ---
 
-<PageLayout title={`Blog, page ${page}`} eyebrow="Blog" eyebrowHref="/blog/" ridges={5} search={false}>
+<PageLayout
+  title={`Blog, page ${page}`}
+  description={`Essays, research notes, and technical guides on hydrology, earth system modelling, and scientific computing (page ${page} of ${total}).`}
+  eyebrow="Blog"
+  eyebrowHref="/blog/"
+  ridges={5}
+  search={false}
+>
   <PostList posts={posts} />
   <Pager current={page} total={total} />
 </PageLayout>
