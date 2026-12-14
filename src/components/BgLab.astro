@@ -1,0 +1,529 @@
+---
+// Experimental Home Hero views (alternate_hero_views branch only).
+// Switch via bottom-right pill or ?look=current|caustics|whisper (or 0|1|2).
+---
+
+<svg class="bglab-defs" aria-hidden="true" width="0" height="0">
+  <defs>
+    <filter id="bglab-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="bglab-hero" aria-hidden="true" data-bglab-hero>
+  <div class="bglab-veil bglab-veil--a"></div>
+  <div class="bglab-veil bglab-veil--b"></div>
+  <div class="bglab-grain"></div>
+  <canvas class="bglab-canvas" data-bglab-canvas></canvas>
+</div>
+
+<aside class="bglab-bar" aria-label="Alternate hero views" data-bglab-bar>
+  <span class="bglab-bar__label">Hero</span>
+  <div class="bglab-bar__btns" role="group" aria-label="Choose hero look">
+    <button type="button" data-lab-btn="current" aria-pressed="true">Current</button>
+    <button type="button" data-lab-btn="caustics" aria-pressed="false">1 · Deep Caustics</button>
+    <button type="button" data-lab-btn="whisper" aria-pressed="false">2 · Silk Whisper + Ridge</button>
+  </div>
+</aside>
+
+<script is:inline>
+  (() => {
+    const MAP = {
+      '0': 'current', current: 'current',
+      '1': 'caustics', caustics: 'caustics',
+      '2': 'whisper', whisper: 'whisper',
+    };
+    const qs = new URLSearchParams(location.search).get('look');
+    const saved = localStorage.getItem('bglab-alt-hero');
+    const initial = MAP[(qs || saved || 'current').toLowerCase()] || 'current';
+    document.documentElement.dataset.bgLab = initial;
+  })();
+</script>
+
+<script>
+  const MAP: Record<string, string> = {
+    '0': 'current', current: 'current',
+    '1': 'caustics', caustics: 'caustics',
+    '2': 'whisper', whisper: 'whisper',
+  };
+
+  const root = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const stage = document.querySelector<HTMLElement>('[data-bglab-hero]');
+  const bar = document.querySelector<HTMLElement>('[data-bglab-bar]');
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-bglab-canvas]');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-lab-btn]')];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!hero || !stage || !canvas) {
+    if (stage) stage.remove();
+    if (bar) bar.remove();
+  } else {
+    hero.prepend(stage);
+
+    const ctx = canvas.getContext('2d')!;
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let raf = 0;
+    let t = 0;
+    let ptrX = 0.78;
+    let ptrY = 0.48;
+    let sPtrX = 0.78;
+    let sPtrY = 0.48;
+
+    function isDark() {
+      const th = root.dataset.theme;
+      if (th === 'dark') return true;
+      if (th === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function applyBioMask(fadeLower = false) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+
+      const bioMask = ctx.createRadialGradient(W * 0.26, H * 0.43, W * 0.08, W * 0.28, H * 0.45, W * 0.47);
+      bioMask.addColorStop(0, 'rgba(0,0,0,0.99)');
+      bioMask.addColorStop(0.58, 'rgba(0,0,0,0.86)');
+      bioMask.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bioMask;
+      ctx.fillRect(0, 0, W, H);
+
+      if (fadeLower) {
+        const lowerFade = ctx.createLinearGradient(0, H * 0.62, 0, H * 0.88);
+        lowerFade.addColorStop(0, 'rgba(0,0,0,0)');
+        lowerFade.addColorStop(1, 'rgba(0,0,0,0.96)');
+        ctx.fillStyle = lowerFade;
+        ctx.fillRect(0, H * 0.62, W, H * 0.38);
+      }
+      ctx.restore();
+    }
+
+    const CW = 280;
+    const CH = 152;
+    let causticsOff: HTMLCanvasElement | null = null;
+    let cctx: CanvasRenderingContext2D | null = null;
+    let cImg: ImageData | null = null;
+
+    function initCaustics() {
+      causticsOff = document.createElement('canvas');
+      causticsOff.width = CW;
+      causticsOff.height = CH;
+      cctx = causticsOff.getContext('2d');
+      if (cctx) cImg = cctx.createImageData(CW, CH);
+    }
+
+    function causticSample(x: number, y: number, tm: number) {
+      let px = x;
+      let py = y;
+      let acc = 0;
+      let amp = 0.64;
+      for (let k = 0; k < 3; k++) {
+        const nx = Math.sin(py * 1.45 + tm * (0.3 + k * 0.07)) + Math.cos(px * 1.15 - tm * 0.24);
+        const ny = Math.cos(px * 1.35 - tm * (0.27 + k * 0.06)) + Math.sin(py * 1.25 + tm * 0.21);
+        px += nx * 0.42;
+        py += ny * 0.42;
+        const ridge = 1 - Math.min(1, Math.abs(Math.sin(px + py * 0.85) + Math.cos(px * 0.78 - py)) * 0.68);
+        acc += Math.pow(ridge, 3.0) * amp;
+        amp *= 0.56;
+      }
+      return Math.min(1, acc);
+    }
+
+    function renderCaustics() {
+      if (!causticsOff || !cctx || !cImg) initCaustics();
+      if (!cctx || !cImg || !causticsOff) return;
+      const dark = isDark();
+      const data = cImg.data;
+      const tm = t * 0.22;
+      const ox = (sPtrX - 0.5) * 0.14;
+      const oy = (sPtrY - 0.5) * 0.08;
+
+      for (let py = 0; py < CH; py++) {
+        const v = py / CH;
+        for (let px = 0; px < CW; px++) {
+          const u = px / CW;
+          const cMain = causticSample(u * 4.4 + ox, v * 2.6 + oy, tm);
+          const cDeep = causticSample(u * 2.5 - ox * 0.5 + 3.1, v * 1.6 - oy * 0.5 + 1.7, tm * 0.58);
+
+          const envX = Math.pow(Math.min(1, Math.max(0, (u - 0.16) / 0.76)), 1.2);
+          const envY = 0.52 + 0.48 * Math.sin(v * Math.PI);
+          const env = envX * envY;
+
+          const rawGleam = Math.pow(cMain, 1.4) * 0.72 + cDeep * 0.32;
+          const gleam = rawGleam / (0.42 + rawGleam);
+          const idx = (py * CW + px) * 4;
+
+          if (dark) {
+            data[idx] = Math.round(14 + gleam * 32);
+            data[idx + 1] = Math.round(92 + gleam * 88);
+            data[idx + 2] = Math.round(104 + gleam * 84);
+            data[idx + 3] = Math.min(255, Math.round(gleam * env * 112));
+          } else {
+            const warm = Math.pow(Math.max(0, cMain - 0.35) / 0.65, 1.6);
+            data[idx] = Math.min(255, Math.round(92 + warm * 102));
+            data[idx + 1] = Math.min(255, Math.round(132 + warm * 30));
+            data[idx + 2] = Math.min(255, Math.round(158 - warm * 54));
+            data[idx + 3] = Math.min(255, Math.round(gleam * env * 94));
+          }
+        }
+      }
+      cctx.putImageData(cImg, 0, 0);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(causticsOff, 0, 0, W, H);
+      ctx.restore();
+      applyBioMask(false);
+    }
+
+    interface Filament {
+      x: number;
+      y: number;
+      age: number;
+      life: number;
+    }
+
+    let filaments: Filament[] = [];
+    let weaveOff: HTMLCanvasElement | null = null;
+    let wctx: CanvasRenderingContext2D | null = null;
+
+    function curlVel(nx: number, ny: number, time: number): [number, number] {
+      const eps = 0.0028;
+      const pot = (x: number, y: number) => {
+        let p = 0.19 * y - 0.055 * x;
+        p += 0.062 * Math.sin(x * 3.8 + y * 2.2 - time * 0.065);
+        p += 0.031 * Math.cos(x * 7.9 - y * 5.8 + time * 0.05);
+        p += 0.016 * Math.sin(x * 14.2 + y * 10.6 - time * 0.075);
+        p += 0.008 * Math.cos(x * 23.5 - y * 17.2 + time * 0.04);
+        const bx = x - 0.81;
+        const by = y - 0.45;
+        p += 0.058 * Math.exp(-(bx * bx / 0.022 + by * by / 0.042));
+        return p;
+      };
+      const u = (pot(nx, ny + eps) - pot(nx, ny - eps)) / (2 * eps);
+      const v = -(pot(nx + eps, ny) - pot(nx - eps, ny)) / (2 * eps);
+      return [u, v];
+    }
+
+    function spawnFilament(randPos = false): Filament {
+      return {
+        x: randPos ? (0.3 + Math.random() * 0.72) * W : (0.2 + Math.random() * 0.74) * W,
+        y: (0.05 + Math.random() * 0.75) * H,
+        age: randPos ? Math.floor(Math.random() * 110) : 0,
+        life: 140 + Math.floor(Math.random() * 140),
+      };
+    }
+
+    function initWeave() {
+      weaveOff = document.createElement('canvas');
+      weaveOff.width = Math.floor(W * dpr);
+      weaveOff.height = Math.floor(H * dpr);
+      wctx = weaveOff.getContext('2d');
+      if (wctx) {
+        wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wctx.clearRect(0, 0, W, H);
+      }
+      const count = Math.min(1150, Math.max(620, Math.floor((W * H) / 880)));
+      filaments = Array.from({ length: count }, () => spawnFilament(true));
+      for (let k = 0; k < 56; k++) stepWeave();
+    }
+
+    function stepWeave() {
+      if (!wctx) return;
+      const dark = isDark();
+      wctx.save();
+      wctx.globalCompositeOperation = 'destination-out';
+      wctx.fillStyle = 'rgba(0, 0, 0, 0.028)';
+      wctx.fillRect(0, 0, W, H);
+      wctx.restore();
+
+      wctx.lineWidth = 0.52;
+      wctx.lineCap = 'round';
+      for (let i = 0; i < filaments.length; i++) {
+        const f = filaments[i]!;
+        const px = f.x;
+        const py = f.y;
+        const [u, v] = curlVel(px / W, py / H, t);
+        const spd = Math.hypot(u, v) || 1;
+        const stepLen = Math.min(0.84, 0.22 + spd * 0.44);
+        f.x += (u / spd) * stepLen;
+        f.y += (v / spd) * stepLen;
+        f.age++;
+
+        const fade = Math.min(1, f.age / 28, (f.life - f.age) / 36);
+        const speedGlow = Math.min(1, spd * 1.05);
+        const a = Math.max(0, fade * (dark ? 0.032 + speedGlow * 0.076 : 0.03 + speedGlow * 0.068));
+
+        wctx.beginPath();
+        wctx.moveTo(px, py);
+        wctx.lineTo(f.x, f.y);
+        wctx.strokeStyle = dark
+          ? `rgba(88, 204, 180, ${a.toFixed(3)})`
+          : `rgba(28, 102, 92, ${a.toFixed(3)})`;
+        wctx.stroke();
+
+        if (f.age >= f.life || f.x > W + 8 || f.x < -8 || f.y < -8 || f.y > H + 8) {
+          filaments[i] = spawnFilament(false);
+        }
+      }
+    }
+
+    function renderSilkWhisper() {
+      if (!weaveOff) initWeave();
+      if (!reducedMotion) stepWeave();
+      ctx.clearRect(0, 0, W, H);
+      if (weaveOff) ctx.drawImage(weaveOff, 0, 0, W, H);
+      applyBioMask(true);
+    }
+
+    function renderFrame() {
+      const mode = root.dataset.bgLab || 'current';
+      if (mode === 'caustics') renderCaustics();
+      else if (mode === 'whisper') renderSilkWhisper();
+      else ctx.clearRect(0, 0, W, H);
+    }
+
+    function loop() {
+      const mode = root.dataset.bgLab || 'current';
+      if (mode !== 'caustics' && mode !== 'whisper') {
+        raf = 0;
+        return;
+      }
+      t += 0.016;
+      sPtrX += (ptrX - sPtrX) * 0.05;
+      sPtrY += (ptrY - sPtrY) * 0.05;
+      renderFrame();
+      if (!reducedMotion) raf = requestAnimationFrame(loop);
+      else raf = 0;
+    }
+
+    function resize() {
+      const rect = hero!.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(320, rect.width);
+      H = Math.max(360, rect.height);
+      canvas!.width = Math.floor(W * dpr);
+      canvas!.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      weaveOff = null;
+      renderFrame();
+    }
+
+    function applyLook(name: string) {
+      const look = MAP[name] ?? 'current';
+      root.dataset.bgLab = look;
+      try {
+        localStorage.setItem('bglab-alt-hero', look);
+      } catch {}
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.labBtn === look));
+
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      weaveOff = null;
+      resize();
+      if ((look === 'caustics' || look === 'whisper') && !reducedMotion) raf = requestAnimationFrame(loop);
+    }
+
+    for (const b of buttons) {
+      b.addEventListener('click', () => applyLook(b.dataset.labBtn ?? 'current'));
+    }
+
+    hero.addEventListener(
+      'pointermove',
+      (e) => {
+        const rect = hero.getBoundingClientRect();
+        ptrX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        ptrY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      },
+      { passive: true },
+    );
+
+    window.addEventListener('resize', resize);
+    new MutationObserver(() => {
+      weaveOff = null;
+      renderFrame();
+    }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    applyLook(root.dataset.bgLab || 'current');
+  }
+</script>
+
+<style is:global>
+  .bglab-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  html[data-bg-lab='caustics'],
+  html[data-bg-lab='whisper'] {
+    --color-bg: #f8f7f3;
+    --color-surface: #ffffff;
+    --color-surface-2: #eff1ee;
+    --color-border: #e1e3df;
+  }
+  html[data-bg-lab='caustics'][data-theme='dark'],
+  html[data-bg-lab='whisper'][data-theme='dark'] {
+    --color-bg: #0b141a;
+    --color-surface: #111e26;
+    --color-surface-2: #162630;
+    --color-border: #20333e;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-bg-lab='caustics']:not([data-theme='light']),
+    html[data-bg-lab='whisper']:not([data-theme='light']) {
+      --color-bg: #0b141a;
+      --color-surface: #111e26;
+      --color-surface-2: #162630;
+      --color-border: #20333e;
+    }
+  }
+
+  html[data-bg-lab='caustics'] .hero > .ridges--hero {
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+  html[data-bg-lab='whisper'] .hero > .ridges--hero {
+    opacity: 0.84;
+    transition: opacity 260ms ease;
+  }
+
+  .bglab-hero {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 300ms ease, visibility 300ms ease;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
+  }
+  html[data-bg-lab='caustics'] .bglab-hero,
+  html[data-bg-lab='whisper'] .bglab-hero {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .bglab-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .bglab-veil {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(92px);
+  }
+  .bglab-veil--a {
+    width: 56vw;
+    height: 440px;
+    top: -100px;
+    right: -8vw;
+    background: radial-gradient(circle, rgb(64 118 148 / 0.11), transparent 72%);
+  }
+  .bglab-veil--b {
+    width: 40vw;
+    height: 340px;
+    bottom: -20px;
+    left: -8vw;
+    background: radial-gradient(circle, rgb(186 132 64 / 0.08), transparent 72%);
+  }
+  html[data-theme='dark'] .bglab-veil--a {
+    background: radial-gradient(circle, rgb(56 178 164 / 0.13), transparent 72%);
+  }
+  html[data-theme='dark'] .bglab-veil--b {
+    background: radial-gradient(circle, rgb(210 154 78 / 0.075), transparent 72%);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme='light']) .bglab-veil--a {
+      background: radial-gradient(circle, rgb(56 178 164 / 0.13), transparent 72%);
+    }
+    html:not([data-theme='light']) .bglab-veil--b {
+      background: radial-gradient(circle, rgb(210 154 78 / 0.075), transparent 72%);
+    }
+  }
+  .bglab-grain {
+    position: absolute;
+    inset: 0;
+    filter: url(#bglab-grain);
+    opacity: 0.026;
+  }
+  html[data-theme='dark'] .bglab-grain {
+    opacity: 0.038;
+  }
+
+  .bglab-bar {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 999;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.45rem 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-strong);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+  }
+  .bglab-bar__label {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    color: var(--color-text-faint);
+    padding-right: 0.15rem;
+  }
+  .bglab-bar__btns {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .bglab-bar button {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-weight: 500;
+    padding: 0.32rem 0.65rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .bglab-bar button:hover {
+    color: var(--color-text);
+    background: var(--color-accent-soft);
+  }
+  .bglab-bar button[aria-pressed='true'] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+  }
+  @media (max-width: 48rem) {
+    .bglab-bar {
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      justify-content: center;
+      border-radius: 14px;
+    }
+  }
+</style>
